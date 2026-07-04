@@ -1271,14 +1271,30 @@ const projectTicker = content.projects.map((p) => p.title).join("  //  ");
       if (note) note.hidden = false;
     }
 
-    pop.querySelector<HTMLElement>(".m-play")?.addEventListener("click", () => {
+    pop.querySelector<HTMLElement>(".m-play")?.addEventListener("click", async () => {
       const btn = pop.querySelector<HTMLElement>(".m-play")!;
       if (playing) { stopYt(pop); return; }
       const t = tracks[currentTrack];
       if (!t) return;
       const yt = pop.querySelector<HTMLIFrameElement>(".m-yt")!;
       const wrap = pop.querySelector<HTMLElement>(".m-yt-wrap")!;
-      yt.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(`${t.artist} ${t.title}`)}&autoplay=1`;
+      btn.textContent = "…";
+
+      // Resolve a concrete video id via the API (reliable playback);
+      // fall back to the search-list embed if that fails.
+      let src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(`${t.artist} ${t.title}`)}&autoplay=1`;
+      try {
+        const res = await fetch(
+          `${API_BASE}/api/music/video?q=${encodeURIComponent(`${t.artist} ${t.title} audio`)}`,
+          { signal: AbortSignal.timeout(8000) }
+        );
+        if (res.ok) {
+          const { videoId } = (await res.json()) as { videoId?: string };
+          if (videoId) src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+        }
+      } catch { /* fall back to search embed */ }
+
+      yt.src = src;
       wrap.style.display = "block";
       playing = true;
       btn.textContent = "⏹ Stop";

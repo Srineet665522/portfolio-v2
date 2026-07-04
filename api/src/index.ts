@@ -6,15 +6,15 @@ import Redis from "ioredis";
 
 const app = new Hono();
 
-// CORS — allow your Vercel domain
+// CORS — public read-only API; allow localhost and any vercel.app deploy
 app.use("*", cors({
-  origin: [
-    "http://localhost:4321",
-    "https://portfolio-v2.vercel.app",
-    // Add your actual Vercel domain here
-    ...(process.env.ALLOWED_ORIGINS?.split(",") ?? []),
-  ],
-  credentials: true,
+  origin: (origin) => {
+    if (!origin) return "*";
+    if (origin.startsWith("http://localhost")) return origin;
+    if (origin.endsWith(".vercel.app")) return origin;
+    const extra = process.env.ALLOWED_ORIGINS?.split(",") ?? [];
+    return extra.includes(origin) ? origin : "*";
+  },
 }));
 
 app.use("*", logger());
@@ -159,8 +159,49 @@ app.get("/api/music/current", async (c) => {
   }
 });
 
-// ── Start ──
-const port = parseInt(process.env.PORT ?? "3001");
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`Portfolio API running on port ${info.port}`);
+/* Resolve a YouTube video id for "artist title" — scrapes the search page
+   (no API key needed) and caches results for a day. */
+app.get("/api/music/video", async (c) => {
+  const q = c.req.query("q")?.trim();
+  if (!q) return c.json({ error: "missing q" }, 400);
+
+  const cacheKey = `yt:${q.toLowerCase()}`;
+  try {
+    const cached = await cacheGet<string>(cacheKey);
+    if (cached) return c.json({ videoId: cached });
+
+    const res = await fetch(
+      `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,
+      {
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+          "Accept-Language": "en-US,en;q=0.9",
+        },
+      }
+    );
+    if (!res.ok) throw new Error(`YouTube HTTP ${res.status}`);
+    const html = await res.text();
+    const m = html.match(/"videoId":"([A-Za-z0-9_-]{11})"/);
+    if (!m) return c.json({ error: "no result" }, 404);
+
+    await cacheSet(cacheKey, m[1], 86_400);
+    return c.json({ videoId: m[1] });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "unknown";
+    return c.json({ error: msg }, 500);
+  }
 });
+
+// ── Start ──
+// On Vercel the app is exported and served as a function; locally we
+// run a node server.
+if (!process.env.VERCEL) {
+  const port = parseInt(process.env.PORT ?? "3001");
+  serve({ fetch: app.fetch, port }, (info) => {
+    console.log(`Portfolio API running on port ${info.port}`);
+  });
+}
+
+export default app;
