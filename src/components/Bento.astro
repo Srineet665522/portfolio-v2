@@ -4,25 +4,32 @@ import { content } from "../content";
 const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 ---
 
-<!-- ─── BENTO — one screen, textured tiles, popups spring out on click ───────── -->
+<!-- ─── BENTO — light, three materials: cream / solid gradient / glass ───────── -->
 <div class="bento" id="bento">
 
-  <!-- Identity (white, 2×2) → About -->
-  <button class="tile t-id is-white" data-panel="about" aria-label="About me">
+  <!-- Grainy gradient orbs behind the grid — glass tiles blur these -->
+  <div class="orbs" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+  </div>
+
+  <!-- Identity (cream, 2×2) → About -->
+  <button class="tile mat-cream t-id" data-panel="about" aria-label="About me">
     <span class="tile-tag">about</span>
     <span class="tile-plus">+</span>
-    <span class="id-mark display">S<em>.</em></span>
+    <span class="id-name display">Srineet<br />Srigiri</span>
     <span class="id-type"><span id="id-roles"></span><span class="id-caret"></span></span>
   </button>
 
-  <!-- Interactive dot grid (black, 2×2) — ambient toy -->
-  <div class="tile t-grid" aria-hidden="true">
+  <!-- Interactive dot grid (cream, 2×2) — ambient toy -->
+  <div class="tile mat-cream t-grid" aria-hidden="true">
     <canvas id="c-grid"></canvas>
     <span class="tile-tag">touch</span>
   </div>
 
-  <!-- Music (black, 2×1) → Now playing -->
-  <button class="tile t-music" data-panel="music" aria-label="Music">
+  <!-- Music (solid coral gradient, 2×1) → Now playing -->
+  <button class="tile mat-solid t-music" data-panel="music" aria-label="Music">
     <span class="tile-tag">music</span>
     <span class="tile-plus">+</span>
     <span class="eq" aria-hidden="true">
@@ -33,65 +40,69 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     <span class="music-line" id="tile-track">…</span>
   </button>
 
-  <!-- Clock (black, 1×1) — ambient -->
-  <div class="tile t-clock" aria-hidden="true">
+  <!-- Clock (glass, 1×1) — ambient -->
+  <div class="tile mat-glass t-clock" aria-hidden="true">
     <span class="clock display" id="clock">--:--</span>
     <span class="clock-loc">{content.location}</span>
   </div>
 
-  <!-- Pixel noise (black, 1×1) — ambient -->
-  <div class="tile t-noise" aria-hidden="true">
+  <!-- Pixel noise (cream, 1×1) — ambient -->
+  <div class="tile mat-cream t-noise" aria-hidden="true">
     <canvas id="c-noise"></canvas>
   </div>
 
-  <!-- Experience waves (black, wide 3×1) → Experience -->
-  <button class="tile t-xp" data-panel="xp" aria-label="Experience">
+  <!-- Experience waves (cream, wide 3×1) → Experience -->
+  <button class="tile mat-cream t-xp" data-panel="xp" aria-label="Experience">
     <span class="tile-tag">experience</span>
     <span class="tile-plus">+</span>
     <canvas id="c-wave"></canvas>
   </button>
 
-  <!-- Stack (black, 1×1) → Skills -->
-  <button class="tile t-stack" data-panel="stack" aria-label="Stack">
+  <!-- Stack (solid green→gold gradient, 1×1) → Skills -->
+  <button class="tile mat-solid t-stack" data-panel="stack" aria-label="Stack">
     <span class="tile-tag">stack</span>
     <span class="tile-plus">+</span>
     <canvas id="c-squares"></canvas>
   </button>
 
-  <!-- Contact (white, 2×2) → Contact -->
-  <button class="tile t-contact is-white" data-panel="contact" aria-label="Contact">
+  <!-- Contact (solid ink, 2×2) → Contact -->
+  <button class="tile mat-ink t-contact" data-panel="contact" aria-label="Contact">
     <span class="tile-tag">contact</span>
     <span class="tile-plus">+</span>
     <span class="contact-big display">Say <em>hello.</em></span>
     <span class="contact-dots"><i class="d red"></i><i class="d yellow"></i><i class="d green"></i><i class="d blue"></i></span>
   </button>
 
-  <!-- Projects ticker (black, wide 4×1) → Projects -->
-  <button class="tile t-proj" data-panel="projects" aria-label="Projects">
+  <!-- Projects ticker (glass, wide 4×1) → Projects -->
+  <button class="tile mat-glass t-proj" data-panel="projects" aria-label="Projects">
     <span class="tile-tag">work</span>
     <span class="tile-plus">+</span>
     <span class="ticker" aria-hidden="true">
-      <span class="ticker-inner display"><em>{projectTicker}</em>&nbsp;&nbsp;·&nbsp;&nbsp;<em>{projectTicker}</em></span>
+      <span class="ticker-inner display">{projectTicker}&nbsp;&nbsp;·&nbsp;&nbsp;{projectTicker}</span>
     </span>
   </button>
 
 </div>
 
-<!-- Popup layer — floating cards live here -->
+<!-- Popup layer -->
 <div id="pop-layer"></div>
+
+<!-- Custom cursor -->
+<div class="cur-dot" id="cur-dot" aria-hidden="true"></div>
+<div class="cur-ring" id="cur-ring" aria-hidden="true"></div>
 
 <!-- ─── Panel contents (hidden sources) ──────────────────────────────────────── -->
 <div hidden id="src-about">
   <h2 class="display p-title">I make complex things<br /><em>quietly useful.</em></h2>
   <p class="p-copy">{content.about}</p>
   <p class="p-copy">
-    Away from the pipelines I'm usually deep in a game, writing music, or
+    Away from the pipelines I'm usually mid-lane in Dota, writing music, or
     prototyping something visual nobody asked for. This site is one of those
     prototypes that escaped.
   </p>
   <div class="p-meta">
     {content.education.map((e) => (
-      <p><em class="p-serif">{e.degree}</em> — {e.school}, {e.year}</p>
+      <p><em class="p-hd">{e.degree}</em> — {e.school}, {e.year}</p>
     ))}
     <p style="margin-top:8px;">{content.certifications.join("  ·  ")}</p>
   </div>
@@ -104,7 +115,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
       <div class="p-row">
         <span class="p-row-period">{job.period}</span>
         <div>
-          <h3 class="p-serif p-row-name">{job.company}</h3>
+          <h3 class="p-hd p-row-name">{job.company}</h3>
           <p class="p-row-sub">{job.role} — {job.location}</p>
           <p class="p-row-tags">{job.tags.join(" · ")}</p>
         </div>
@@ -121,7 +132,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
       <div class="p-row">
         <span class="p-row-period">{String(i + 1).padStart(2, "0")}</span>
         <div>
-          <h3 class="p-serif p-row-name">{p.title}</h3>
+          <h3 class="p-hd p-row-name">{p.title}</h3>
           <p class="p-row-sub">{p.description}</p>
           <p class="p-row-tags">{p.tags.join(" · ")}</p>
         </div>
@@ -136,7 +147,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
   <div class="p-groups">
     {Object.entries(content.skills).map(([group, items], gi) => (
       <div class="p-group">
-        <h3 class="p-serif p-group-name">
+        <h3 class="p-hd p-group-name">
           <i class={`d ${["red", "blue", "yellow", "green"][gi % 4]}`}></i>
           {group}
         </h3>
@@ -151,7 +162,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
   <div class="m-now">
     <div class="m-art"><img class="m-art-img" src="" alt="" /></div>
     <div class="m-meta">
-      <p class="p-serif m-title">—</p>
+      <p class="p-hd m-title">—</p>
       <p class="m-artist">—</p>
       <div class="m-row">
         <button class="m-play">▶ Play</button>
@@ -168,7 +179,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 
 <div hidden id="src-contact">
   <h2 class="display p-title">Say <em>hello.</em></h2>
-  <a class="p-serif c-mail" href={`mailto:${content.email}`}>{content.email}</a>
+  <a class="p-hd c-mail" href={`mailto:${content.email}`}>{content.email}</a>
   <div class="c-row">
     <a href={content.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
     <a href={content.resume} download>Resume ↓</a>
@@ -178,46 +189,119 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 <style>
   /* ── Grid ── */
   .bento {
+    position: relative;
     height: 100svh;
     padding: 12px;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     grid-template-rows: repeat(4, 1fr);
     gap: 10px;
-    background: #0a0a0a;
+    background: #fdfcfc;
+    isolation: isolate;
   }
 
+  /* ── Background orbs (glass tiles blur these) ── */
+  .orbs {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(34px) saturate(1.25);
+    opacity: 0.85;
+  }
+
+  .orb-a {
+    width: 480px; height: 480px;
+    right: 4%; top: -8%;
+    background: radial-gradient(circle at 30% 30%, #a99df8 0%, #ffb28a 55%, #ffd9c4 100%);
+  }
+
+  .orb-b {
+    width: 420px; height: 420px;
+    left: 12%; bottom: -14%;
+    background: radial-gradient(circle at 60% 40%, #ff8f81 0%, #ff9ec6 60%, #ffd0e2 100%);
+  }
+
+  .orb-c {
+    width: 300px; height: 300px;
+    right: 26%; bottom: 8%;
+    background: radial-gradient(circle at 40% 40%, #8fc8ff 0%, #b7a8f8 70%, #e2d9ff 100%);
+  }
+
+  /* ── Tile base — hairline ring, 20px radius ── */
   .tile {
     position: relative;
-    border-radius: 22px;
-    background: #111111;
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    z-index: 1;
+    border-radius: 20px;
     overflow: hidden;
-    color: #ffffff;
     font-family: inherit;
     text-align: left;
     padding: 0;
-    cursor: default;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+    border: none;
+    cursor: none;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.09);
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  button.tile { cursor: pointer; }
-
   button.tile:hover {
-    transform: scale(1.015);
-    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(-3px) scale(1.008);
+    box-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.1),
+      0 18px 40px -12px rgba(0, 0, 0, 0.16);
     z-index: 2;
   }
 
-  button.tile:active { transform: scale(0.985); transition-duration: 0.15s; }
+  button.tile:active { transform: translateY(0) scale(0.99); transition-duration: 0.15s; }
 
-  .tile.is-white {
-    background: #ffffff;
+  /* ── Materials ── */
+  .mat-cream {
+    background: #f5f3f1;
     color: #0a0a0a;
-    border-color: transparent;
   }
 
-  button.tile.is-white:hover { border-color: rgba(10, 10, 10, 0.2); }
+  .mat-glass {
+    background: rgba(255, 255, 255, 0.38);
+    -webkit-backdrop-filter: blur(26px) saturate(1.4);
+    backdrop-filter: blur(26px) saturate(1.4);
+    color: #0a0a0a;
+    box-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .mat-ink {
+    background: #0a0a0a;
+    color: #fdfcfc;
+  }
+
+  .mat-solid { color: #ffffff; }
+
+  .t-music {
+    background: radial-gradient(120% 140% at 15% 0%, #ff8f81 0%, #ff7a70 40%, #ff9ec6 100%);
+  }
+
+  .t-stack {
+    background: radial-gradient(130% 130% at 20% 10%, #9dbb7d 0%, #7fae65 45%, #d9b36a 100%);
+  }
+
+  /* Grain on gradient tiles */
+  .mat-solid::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
 
   .tile canvas {
     position: absolute;
@@ -227,108 +311,28 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     display: block;
   }
 
-  /* ── Per-tile textures (::before overlays, pointer-transparent) ── */
-  .tile::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-  }
-
-  /* identity: paper grain + faint halftone in the corner */
-  .t-id::before {
-    background-image:
-      radial-gradient(rgba(10, 10, 10, 0.14) 1px, transparent 1.3px),
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-    background-size: 13px 13px, 180px 180px;
-    -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 52%), linear-gradient(#000, #000);
-    -webkit-mask-composite: source-in;
-    mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 52%);
-    opacity: 0.5;
-  }
-
-  /* dot grid: vignette */
-  .t-grid::before {
-    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
-  }
-
-  /* music: vinyl grooves from a corner */
-  .t-music::before {
-    background: repeating-radial-gradient(
-      circle at 88% 10%,
-      rgba(255, 255, 255, 0.055) 0 1px,
-      transparent 1px 8px
-    );
-  }
-
-  /* clock: radar rings */
-  .t-clock::before {
-    background: repeating-radial-gradient(
-      circle at 50% 50%,
-      rgba(255, 255, 255, 0.06) 0 1px,
-      transparent 1px 22px
-    );
-  }
-
-  /* xp: vertical pinstripes */
-  .t-xp::before {
-    background: repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.028) 0 1px,
-      transparent 1px 9px
-    );
-  }
-
-  /* stack: diagonal hatch */
-  .t-stack::before {
-    background: repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.04) 0 1px,
-      transparent 1px 9px
-    );
-  }
-
-  /* contact: halftone dot ramp */
-  .t-contact::before {
-    background-image: radial-gradient(rgba(10, 10, 10, 0.5) 1.2px, transparent 1.6px);
-    background-size: 12px 12px;
-    -webkit-mask-image: linear-gradient(215deg, #000 0%, transparent 42%);
-    mask-image: linear-gradient(215deg, #000 0%, transparent 42%);
-    opacity: 0.35;
-  }
-
-  /* projects: scanlines */
-  .t-proj::before {
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.035) 0 1px,
-      transparent 1px 7px
-    );
-  }
-
-  /* noise tile: none (canvas is the texture) */
-  .t-noise::before { display: none; }
-
+  /* ── Tags ── */
   .tile-tag {
     position: absolute;
     top: 16px;
     left: 18px;
-    font-family: 'Space Mono', monospace;
-    font-size: 0.58rem;
-    font-weight: 400;
-    letter-spacing: 0.22em;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    opacity: 0.45;
+    opacity: 0.5;
     z-index: 3;
   }
 
+  .mat-solid .tile-tag, .mat-ink .tile-tag { opacity: 0.75; }
+
   .tile-plus {
     position: absolute;
-    top: 12px;
+    top: 10px;
     right: 16px;
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-size: 1.15rem;
+    font-family: 'Schibsted Grotesk', sans-serif;
+    font-weight: 300;
+    font-size: 1.3rem;
     opacity: 0.35;
     z-index: 3;
     transition: opacity 0.25s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -356,22 +360,29 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     padding: 34px;
   }
 
-  .id-mark {
-    font-size: clamp(4rem, 10vw, 9rem);
-    line-height: 0.9;
-    font-weight: 400;
+  .t-id::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(10, 10, 10, 0.32) 1px, transparent 1.4px);
+    background-size: 13px 13px;
+    -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 48%);
+    mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 48%);
+    opacity: 0.35;
+  }
+
+  .id-name {
+    font-size: clamp(2.6rem, 5.4vw, 4.6rem);
     position: relative;
     z-index: 2;
   }
 
-  .id-mark em { color: #fb4b57; font-style: normal; }
-
   .id-type {
-    margin-top: 16px;
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-style: italic;
-    font-size: clamp(0.95rem, 1.6vw, 1.25rem);
-    color: rgba(10, 10, 10, 0.6);
+    margin-top: 18px;
+    font-family: 'Geist Mono', monospace;
+    font-size: clamp(0.72rem, 1.1vw, 0.85rem);
+    color: rgba(10, 10, 10, 0.55);
     min-height: 1.6em;
     position: relative;
     z-index: 2;
@@ -379,11 +390,11 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 
   .id-caret {
     display: inline-block;
-    width: 1px;
-    height: 1em;
-    background: rgba(10, 10, 10, 0.6);
-    margin-left: 2px;
-    vertical-align: -0.12em;
+    width: 7px;
+    height: 1.05em;
+    background: rgba(10, 10, 10, 0.5);
+    margin-left: 3px;
+    vertical-align: -0.15em;
     animation: blink 1.1s step-end infinite;
   }
 
@@ -402,23 +413,20 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
   .eq i {
     flex: 1;
     max-width: 9px;
-    background: #ffffff;
-    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 3px;
     transform-origin: bottom;
     animation: eq-bounce 0.95s ease-in-out infinite;
     height: 100%;
-    opacity: 0.9;
   }
 
-  .eq i:nth-child(4n)  { background: #fb4b57; }
-  .eq i:nth-child(5n)  { background: #ffd534; }
-  .eq i:nth-child(6n)  { background: #59e05f; }
-  .eq i:nth-child(7n)  { background: #2bc6ff; }
+  .eq i:nth-child(3n) { background: rgba(255, 255, 255, 0.65); }
+  .eq i:nth-child(4n) { background: rgba(255, 255, 255, 0.8); }
 
   .music-line {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.66rem;
-    color: rgba(255, 255, 255, 0.5);
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.64rem;
+    color: rgba(255, 255, 255, 0.85);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -426,7 +434,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     z-index: 2;
   }
 
-  /* Clock tile */
+  /* Clock tile (glass) */
   .t-clock {
     display: flex;
     flex-direction: column;
@@ -435,19 +443,19 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     gap: 6px;
   }
 
-  .clock { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 400; position: relative; z-index: 2; }
+  .clock { font-size: clamp(1.6rem, 3vw, 2.5rem); position: relative; z-index: 2; }
 
   .clock-loc {
-    font-family: 'Space Mono', monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.55rem;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    opacity: 0.4;
+    opacity: 0.5;
     position: relative;
     z-index: 2;
   }
 
-  /* Contact tile */
+  /* Contact tile (ink) */
   .t-contact {
     display: flex;
     flex-direction: column;
@@ -458,13 +466,10 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
   }
 
   .contact-big {
-    font-size: clamp(2rem, 4.4vw, 3.6rem);
-    font-weight: 400;
+    font-size: clamp(2rem, 4.2vw, 3.4rem);
     position: relative;
     z-index: 2;
   }
-
-  .contact-big em { font-weight: 400; }
 
   .contact-dots { display: flex; gap: 7px; position: relative; z-index: 2; }
 
@@ -472,15 +477,15 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     display: inline-block;
     width: 9px;
     height: 9px;
-    border-radius: 2px;
+    border-radius: 3px;
     flex-shrink: 0;
   }
-  .d.red    { background: #fb4b57; }
-  .d.yellow { background: #ffd534; }
-  .d.green  { background: #59e05f; }
-  .d.blue   { background: #2bc6ff; }
+  .d.red    { background: #ff6b5e; }
+  .d.yellow { background: #e8b64c; }
+  .d.green  { background: #7fae65; }
+  .d.blue   { background: #6aa5ff; }
 
-  /* Projects ticker */
+  /* Projects ticker (glass) */
   .t-proj { display: flex; align-items: center; }
 
   .ticker {
@@ -496,9 +501,9 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 
   .ticker-inner {
     display: inline-block;
-    font-size: clamp(1.5rem, 3vw, 2.4rem);
-    color: rgba(255, 255, 255, 0.85);
-    animation: ticker-scroll 28s linear infinite;
+    font-size: clamp(1.3rem, 2.6vw, 2rem);
+    color: rgba(10, 10, 10, 0.82);
+    animation: ticker-scroll 30s linear infinite;
     padding-right: 40px;
   }
 
@@ -530,8 +535,67 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
   }
 </style>
 
-<!-- Popup styles are global: popups are created dynamically in JS -->
+<!-- Popups + cursor are dynamic/global -->
 <style is:global>
+  /* ── Custom cursor (fine pointers only) ── */
+  @media (pointer: fine) {
+    body, a, button { cursor: none !important; }
+
+    .cur-dot {
+      position: fixed;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #0a0a0a;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: background 0.2s;
+    }
+
+    .cur-ring {
+      position: fixed;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(10, 10, 10, 0.35);
+      z-index: 9998;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.2s, opacity 0.2s;
+    }
+
+    .cur-ring.hovering {
+      width: 52px; height: 52px;
+      border-color: rgba(10, 10, 10, 0.6);
+    }
+
+    .cur-dot.on-dark { background: #fdfcfc; }
+    .cur-ring.on-dark { border-color: rgba(253, 252, 252, 0.6); }
+  }
+
+  @media (pointer: coarse) {
+    .cur-dot, .cur-ring { display: none; }
+  }
+
+  /* ── Hairline custom scrollbars everywhere ── */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 10, 10, 0.22) transparent;
+  }
+
+  *::-webkit-scrollbar { width: 3px; height: 3px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(10, 10, 10, 0.22);
+    border-radius: 99px;
+  }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(10, 10, 10, 0.4); }
+
+  .pop.on-black *::-webkit-scrollbar-thumb { background: rgba(253, 252, 252, 0.25); }
+  .pop.on-black * { scrollbar-color: rgba(253, 252, 252, 0.25) transparent; }
+
+  /* ── Popup layer ── */
   #pop-layer { position: fixed; inset: 0; z-index: 2000; pointer-events: none; }
 
   .pop {
@@ -544,22 +608,27 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     overflow: hidden;
     pointer-events: auto;
     will-change: transform;
-    box-shadow:
-      0 24px 80px rgba(0, 0, 0, 0.55),
-      0 4px 18px rgba(0, 0, 0, 0.35);
-  }
-
-  .pop.on-black {
-    background: #101010;
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .pop.on-white {
-    background: #ffffff;
+    background: rgba(253, 252, 252, 0.72);
+    -webkit-backdrop-filter: blur(28px) saturate(1.4);
+    backdrop-filter: blur(28px) saturate(1.4);
     color: #0a0a0a;
-    border: 1px solid rgba(10, 10, 10, 0.08);
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    box-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 28px 70px -18px rgba(0, 0, 0, 0.28);
+  }
+
+  .pop.on-black {
+    background: rgba(12, 12, 12, 0.78);
+    -webkit-backdrop-filter: blur(28px) saturate(1.3);
+    backdrop-filter: blur(28px) saturate(1.3);
+    color: #fdfcfc;
+    box-shadow:
+      0 0 0 0.5px rgba(255, 255, 255, 0.14),
+      0 28px 70px -18px rgba(0, 0, 0, 0.45);
   }
 
   .pop-head {
@@ -567,23 +636,20 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     align-items: center;
     justify-content: space-between;
     padding: 15px 20px 13px;
-    cursor: grab;
+    cursor: none;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
     flex-shrink: 0;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
   }
 
-  .pop.dragging .pop-head { cursor: grabbing; }
-
   .pop-tag {
-    font-family: 'Space Mono', monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.58rem;
-    font-weight: 400;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    opacity: 0.5;
+    opacity: 0.55;
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -595,13 +661,12 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    border: 1px solid currentColor;
+    border: 1px solid rgba(128, 128, 128, 0.4);
     background: none;
     color: inherit;
     font-size: 1rem;
     line-height: 1;
-    cursor: pointer;
-    opacity: 0.55;
+    opacity: 0.6;
     transition: opacity 0.2s, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     font-family: inherit;
   }
@@ -612,25 +677,37 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     overflow-y: auto;
     padding: 28px 30px 36px;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
   }
 
-  /* ── Popup typography ── */
-  .pop .p-title { font-size: clamp(1.7rem, 3.4vw, 2.5rem); margin-bottom: 22px; }
-  .pop .p-title em { font-weight: 400; }
-  .pop .p-serif { font-family: 'Instrument Serif', Georgia, serif; }
+  /* ── Popup typography — grotesk heads, mono secondary ── */
+  .pop .p-title {
+    font-family: 'Schibsted Grotesk', sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+    margin-bottom: 22px;
+  }
+  .pop .p-title em { font-style: normal; font-weight: 600; }
+  .pop .p-hd { font-family: 'Schibsted Grotesk', sans-serif; font-weight: 500; letter-spacing: -0.01em; }
 
   .pop .p-copy {
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     line-height: 1.8;
     font-weight: 300;
-    opacity: 0.75;
+    opacity: 0.78;
     margin-bottom: 14px;
   }
 
-  .pop .p-meta { margin-top: 22px; font-size: 0.82rem; opacity: 0.6; line-height: 1.85; font-weight: 300; }
+  .pop .p-meta {
+    margin-top: 22px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.72rem;
+    opacity: 0.6;
+    line-height: 2;
+  }
 
-  .pop .p-rows { border-top: 1px solid rgba(128, 128, 128, 0.3); }
+  .pop .p-rows { border-top: 1px solid rgba(128, 128, 128, 0.25); }
 
   .pop .p-row {
     display: grid;
@@ -638,83 +715,93 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     gap: 18px;
     align-items: baseline;
     padding: 18px 0;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
   }
 
   .pop .p-row-period {
-    font-family: 'Space Mono', monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.6rem;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     opacity: 0.5;
   }
 
-  .pop .p-row-name { font-size: 1.12rem; font-weight: 400; margin-bottom: 4px; }
-  .pop .p-row-sub  { font-size: 0.8rem; font-weight: 300; opacity: 0.65; margin-bottom: 6px; line-height: 1.6; }
-  .pop .p-row-tags { font-family: 'Space Mono', monospace; font-size: 0.58rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.4; }
+  .pop .p-row-name { font-size: 1.08rem; margin-bottom: 4px; }
+  .pop .p-row-sub  { font-size: 0.8rem; font-weight: 300; opacity: 0.68; margin-bottom: 7px; line-height: 1.6; }
+  .pop .p-row-tags {
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.42;
+  }
 
   .pop .p-groups { display: flex; flex-direction: column; gap: 24px; }
-  .pop .p-group-name { display: flex; align-items: center; gap: 10px; font-size: 1.08rem; font-weight: 400; margin-bottom: 8px; }
-  .pop .p-group-items { font-size: 0.84rem; line-height: 1.95; font-weight: 300; opacity: 0.65; }
+  .pop .p-group-name { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; margin-bottom: 8px; }
+  .pop .p-group-items {
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.74rem;
+    line-height: 2.1;
+    opacity: 0.65;
+  }
 
-  .pop .d { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
-  .pop .d.red    { background: #fb4b57; }
-  .pop .d.yellow { background: #ffd534; }
-  .pop .d.green  { background: #59e05f; }
-  .pop .d.blue   { background: #2bc6ff; }
+  .pop .d { display: inline-block; width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .pop .d.red    { background: #ff6b5e; }
+  .pop .d.yellow { background: #e8b64c; }
+  .pop .d.green  { background: #7fae65; }
+  .pop .d.blue   { background: #6aa5ff; }
 
   /* Music popup */
   .pop .m-now { display: flex; gap: 16px; align-items: center; }
-  .pop .m-art { width: 74px; height: 74px; border-radius: 6px; overflow: hidden; background: rgba(128,128,128,0.2); flex-shrink: 0; }
+  .pop .m-art { width: 74px; height: 74px; border-radius: 10px; overflow: hidden; background: rgba(128,128,128,0.18); flex-shrink: 0; }
   .pop .m-art img { width: 100%; height: 100%; object-fit: cover; display: none; }
   .pop .m-art img.on { display: block; }
-  .pop .m-title { font-size: 1.25rem; margin-bottom: 3px; }
-  .pop .m-artist { font-size: 0.8rem; opacity: 0.6; margin-bottom: 9px; }
+  .pop .m-title { font-size: 1.2rem; margin-bottom: 3px; }
+  .pop .m-artist { font-family: 'Geist Mono', monospace; font-size: 0.7rem; opacity: 0.6; margin-bottom: 9px; }
   .pop .m-row { display: flex; align-items: center; gap: 12px; }
   .pop .m-play {
-    padding: 6px 16px;
-    border: 1px solid currentColor;
-    background: none;
-    color: inherit;
+    padding: 7px 18px;
+    border: none;
     border-radius: 100px;
     font-size: 0.72rem;
-    font-weight: 600;
-    cursor: pointer;
+    font-weight: 500;
     font-family: inherit;
-    transition: background 0.2s, color 0.2s;
+    transition: transform 0.2s;
   }
-  .pop.on-black .m-play:hover { background: #fff; color: #0a0a0a; }
-  .pop .m-ago { font-size: 0.66rem; opacity: 0.45; }
-  .pop .m-recent { list-style: none; margin: 22px 0 0; border-top: 1px solid rgba(128,128,128,0.3); padding: 0; }
+  .pop.on-black .m-play { background: #fdfcfc; color: #0a0a0a; }
+  .pop.on-white .m-play { background: #0a0a0a; color: #fdfcfc; }
+  .pop .m-play:hover { transform: scale(1.04); }
+  .pop .m-ago { font-family: 'Geist Mono', monospace; font-size: 0.62rem; opacity: 0.5; }
+  .pop .m-recent { list-style: none; margin: 22px 0 0; border-top: 1px solid rgba(128,128,128,0.25); padding: 0; }
   .pop .m-recent li {
     display: flex;
     gap: 12px;
     align-items: baseline;
     padding: 10px 0;
-    border-bottom: 1px solid rgba(128,128,128,0.18);
-    cursor: pointer;
+    border-bottom: 1px solid rgba(128,128,128,0.15);
     font-size: 0.84rem;
   }
-  .pop .m-recent li:hover { opacity: 0.7; }
+  .pop .m-recent li:hover { opacity: 0.65; }
   .pop .m-recent .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pop .m-recent .a { font-size: 0.68rem; opacity: 0.45; white-space: nowrap; }
-  .pop .m-note { margin-top: 18px; font-size: 0.72rem; opacity: 0.5; }
+  .pop .m-recent .a { font-family: 'Geist Mono', monospace; font-size: 0.62rem; opacity: 0.45; white-space: nowrap; }
+  .pop .m-note { margin-top: 18px; font-family: 'Geist Mono', monospace; font-size: 0.66rem; opacity: 0.55; line-height: 1.7; }
 
   /* Contact popup */
   .pop .c-mail {
     display: inline-block;
-    font-style: italic;
-    font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+    font-size: clamp(1.1rem, 2.4vw, 1.55rem);
     border-bottom: 1px solid currentColor;
     padding-bottom: 5px;
     margin-bottom: 26px;
     color: inherit;
     text-decoration: none;
+    transition: color 0.2s;
   }
-  .pop .c-mail:hover { color: #fb4b57; }
+  .pop .c-mail:hover { color: #ff6b5e; }
   .pop .c-row { display: flex; gap: 26px; }
   .pop .c-row a {
-    font-size: 0.74rem;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.68rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     opacity: 0.6;
@@ -726,7 +813,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 
 <script>
   /* ════ Shared helpers ════ */
-  const ACCENTS = ["#fb4b57", "#ffd534", "#59e05f", "#2bc6ff"];
+  const ACCENTS = ["#ff6b5e", "#e8b64c", "#7fae65", "#6aa5ff", "#8b7cf8"];
 
   function canvasLoop(
     id: string,
@@ -751,10 +838,41 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     })();
   }
 
-  /* ════ Identity tile — typing roles ════ */
+  /* ════ Custom cursor ════ */
+  (() => {
+    const dot = document.getElementById("cur-dot");
+    const ring = document.getElementById("cur-ring");
+    if (!dot || !ring || window.matchMedia("(pointer: coarse)").matches) return;
+
+    let x = -100, y = -100, rx = -100, ry = -100;
+
+    window.addEventListener("pointermove", (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      dot.style.left = `${x}px`;
+      dot.style.top = `${y}px`;
+
+      const el = document.elementFromPoint(x, y);
+      const clickable = !!el?.closest("button, a, [data-panel], .pop-head, li");
+      ring.classList.toggle("hovering", clickable);
+      const onDark = !!el?.closest(".mat-ink, .mat-solid, .pop.on-black");
+      dot.classList.toggle("on-dark", onDark);
+      ring.classList.toggle("on-dark", onDark);
+    }, { passive: true });
+
+    (function follow() {
+      rx += (x - rx) * 0.16;
+      ry += (y - ry) * 0.16;
+      ring.style.left = `${rx}px`;
+      ring.style.top = `${ry}px`;
+      requestAnimationFrame(follow);
+    })();
+  })();
+
+  /* ════ Identity tile — typing roles (mono) ════ */
   const rolesEl = document.getElementById("id-roles");
   if (rolesEl) {
-    const roles = ["srineet srigiri", "design enthusiast", "health informaticist", "musician", "gamer", "ai builder"];
+    const roles = ["design enthusiast", "health informaticist", "musician", "dota 2 mid laner", "ai builder"];
     let ri = 0, ci = 0, typing = true;
     (function tick() {
       rolesEl.textContent = roles[ri].slice(0, ci);
@@ -766,7 +884,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     })();
   }
 
-  /* ════ Dot grid tile — Gaussian mouse pull ════ */
+  /* ════ Dot grid tile — black ink on cream, Gaussian mouse pull ════ */
   (() => {
     const canvas = document.getElementById("c-grid") as HTMLCanvasElement | null;
     if (!canvas) return;
@@ -819,7 +937,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
         }
       }
 
-      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      ctx.strokeStyle = "rgba(10,10,10,0.06)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let r = 0; r < rows; r++)
@@ -834,8 +952,8 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
       for (const d of dots) {
         const dist = Math.hypot(d.bx - m.x, d.by - m.y);
         const glow = Math.exp(-((dist / (RADIUS * 0.9)) ** 2));
-        ctx.fillStyle = d.accent ?? "#ffffff";
-        ctx.globalAlpha = d.accent ? 0.55 + glow * 0.45 : 0.16 + glow * 0.7;
+        ctx.fillStyle = d.accent ?? "#0a0a0a";
+        ctx.globalAlpha = d.accent ? 0.6 + glow * 0.4 : 0.18 + glow * 0.65;
         ctx.fillRect(d.x - 1, d.y - 1, 2.4, 2.4);
       }
       ctx.globalAlpha = 1;
@@ -843,7 +961,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     })();
   })();
 
-  /* ════ Noise tile ════ */
+  /* ════ Noise tile — pastel pixels on cream ════ */
   canvasLoop("c-noise", (ctx, w, h, t) => {
     const cell = 9;
     const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
@@ -852,18 +970,23 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
       for (let c = 0; c < cols; c++) {
         const v = Math.sin(c * 12.9898 + r * 78.233 + seed) * 43758.5453;
         const rand = v - Math.floor(v);
-        if (rand > 0.74) {
-          ctx.fillStyle = rand > 0.988 ? "#fb4b57" : rand > 0.976 ? "#2bc6ff" : rand > 0.964 ? "#ffd534" : "rgba(255,255,255,0.8)";
+        if (rand > 0.76) {
+          ctx.fillStyle =
+            rand > 0.99 ? "#ff6b5e" :
+            rand > 0.982 ? "#6aa5ff" :
+            rand > 0.974 ? "#e8b64c" :
+            rand > 0.966 ? "#8b7cf8" :
+            "rgba(10,10,10,0.55)";
           ctx.fillRect(c * cell, r * cell, cell - 1.5, cell - 1.5);
         }
       }
   });
 
-  /* ════ Waves tile ════ */
+  /* ════ Waves tile — ink lines on cream ════ */
   canvasLoop("c-wave", (ctx, w, h, t) => {
     ctx.lineWidth = 1;
     [0.55, 0.85, 1.25].forEach((f, i) => {
-      ctx.strokeStyle = `rgba(255,255,255,${0.5 - i * 0.15})`;
+      ctx.strokeStyle = `rgba(10,10,10,${0.4 - i * 0.12})`;
       ctx.beginPath();
       for (let x = 0; x <= w; x += 3) {
         const y = h * 0.58 + Math.sin(x * 0.02 * f + t * (1.3 + i * 0.45)) * h * 0.2;
@@ -873,7 +996,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     });
   });
 
-  /* ════ Squares tile ════ */
+  /* ════ Squares tile — white wireframes on gradient ════ */
   canvasLoop("c-squares", (ctx, w, h, t) => {
     const cx = w / 2, cy = h / 2;
     const s = Math.min(w, h) * 0.26;
@@ -881,7 +1004,8 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     ctx.translate(cx, cy);
     for (let i = 0; i < 3; i++) {
       ctx.rotate(t * (0.28 + i * 0.2) * (i % 2 ? -1 : 1));
-      ctx.strokeStyle = `rgba(255,255,255,${0.55 - i * 0.16})`;
+      ctx.strokeStyle = `rgba(255,255,255,${0.75 - i * 0.2})`;
+      ctx.lineWidth = 1.2;
       const k = s * (1 - i * 0.26);
       ctx.strokeRect(-k, -k, k * 2, k * 2);
     }
@@ -899,19 +1023,19 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     setInterval(update, 5000);
   }
 
-  /* ════ Popup manager — floating cards, many at once, draggable ════ */
+  /* ════ Popup manager — glass cards, many at once, draggable ════ */
   const popLayer = document.getElementById("pop-layer")!;
   let zTop = 2100;
   let cascade = 0;
   const openPops = new Map<string, HTMLElement>();
 
-  const POP_META: Record<string, { bg: "white" | "black"; dot: string }> = {
-    about:    { bg: "white", dot: "red" },
-    contact:  { bg: "white", dot: "yellow" },
-    xp:       { bg: "black", dot: "green" },
-    projects: { bg: "black", dot: "blue" },
-    stack:    { bg: "black", dot: "yellow" },
-    music:    { bg: "black", dot: "red" },
+  const POP_META: Record<string, { bg: "white" | "black"; dot: string; label: string }> = {
+    about:    { bg: "white", dot: "red",    label: "about" },
+    contact:  { bg: "black", dot: "yellow", label: "contact" },
+    xp:       { bg: "white", dot: "green",  label: "experience" },
+    projects: { bg: "white", dot: "blue",   label: "work" },
+    stack:    { bg: "white", dot: "yellow", label: "stack" },
+    music:    { bg: "black", dot: "red",    label: "music" },
   };
 
   const SPRING_IN = "cubic-bezier(0.22, 1.36, 0.36, 1)";
@@ -925,7 +1049,6 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     const existing = openPops.get(name);
     if (existing) {
       bringToFront(existing);
-      // little attention nudge
       existing.animate(
         [{ transform: "scale(1)" }, { transform: "scale(1.025)" }, { transform: "scale(1)" }],
         { duration: 320, easing: "ease-out" }
@@ -935,13 +1058,13 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 
     const src = document.getElementById(`src-${name}`);
     if (!src) return;
-    const meta = POP_META[name] ?? { bg: "black", dot: "red" };
+    const meta = POP_META[name] ?? { bg: "white", dot: "red", label: name };
 
     const pop = document.createElement("div");
     pop.className = `pop on-${meta.bg}`;
     pop.innerHTML =
       `<div class="pop-head">` +
-      `<span class="pop-tag"><i class="d ${meta.dot}"></i>${name === "xp" ? "experience" : name}</span>` +
+      `<span class="pop-tag"><i class="d ${meta.dot}"></i>${meta.label}</span>` +
       `<button class="pop-x" aria-label="Close">×</button>` +
       `</div>` +
       `<div class="pop-content">${src.innerHTML}</div>`;
@@ -949,7 +1072,6 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     openPops.set(name, pop);
     bringToFront(pop);
 
-    // Cascade position around center, clamped to viewport
     const W = window.innerWidth, H = window.innerHeight;
     const pw = Math.min(600, W - 36);
     const ph = Math.min(pop.offsetHeight, Math.min(H * 0.74, 660));
@@ -959,7 +1081,6 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     pop.style.left = `${x}px`;
     pop.style.top = `${y}px`;
 
-    // Spring out of the clicked tile (FLIP)
     const t = fromTile.getBoundingClientRect();
     const p = pop.getBoundingClientRect();
     const dx = t.left + t.width / 2 - (p.left + p.width / 2);
@@ -1025,7 +1146,6 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     el.addEventListener("click", () => openPop(el.dataset.panel!, el));
   });
 
-  // Esc closes the topmost popup
   window.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || openPops.size === 0) return;
     let topName = "", topZ = -1;
@@ -1078,7 +1198,7 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
         list.innerHTML = "";
         tracks.slice(1, 7).forEach((t, i) => {
           const li = document.createElement("li");
-          const a = document.createElement("span"); a.className = "t p-serif"; a.textContent = t.title;
+          const a = document.createElement("span"); a.className = "t p-hd"; a.textContent = t.title;
           const b = document.createElement("span"); b.className = "a"; b.textContent = t.artist;
           li.append(a, b);
           li.addEventListener("click", () => { currentTrack = i + 1; showTrack(pop, t); });
