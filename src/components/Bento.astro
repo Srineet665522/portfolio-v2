@@ -1,0 +1,978 @@
+---
+import { content } from "../content";
+
+const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
+---
+
+<!-- ─── BENTO — one screen, rounded tiles, click to open ─────────────────────── -->
+<div class="bento" id="bento">
+
+  <!-- Identity (white, 2×2) → About -->
+  <button class="tile t-id is-white" data-panel="about" aria-label="About me">
+    <span class="tile-tag">about</span>
+    <span class="tile-plus">+</span>
+    <span class="id-mark display">S<em>.</em></span>
+    <span class="id-type"><span id="id-roles"></span><span class="id-caret"></span></span>
+  </button>
+
+  <!-- Interactive dot grid (black, 2×2) — ambient toy -->
+  <div class="tile t-grid" aria-hidden="true">
+    <canvas id="c-grid"></canvas>
+    <span class="tile-tag">touch</span>
+  </div>
+
+  <!-- Music (black, 2×1) → Now playing -->
+  <button class="tile t-music" data-panel="music" aria-label="Music">
+    <span class="tile-tag">music</span>
+    <span class="tile-plus">+</span>
+    <span class="eq" aria-hidden="true">
+      {Array.from({ length: 14 }).map((_, i) => (
+        <i style={`animation-delay:${(i * 0.11) % 0.9}s`}></i>
+      ))}
+    </span>
+    <span class="music-line" id="tile-track">…</span>
+  </button>
+
+  <!-- Clock (black, 1×1) — ambient -->
+  <div class="tile t-clock" aria-hidden="true">
+    <span class="clock display" id="clock">--:--</span>
+    <span class="clock-loc">{content.location}</span>
+  </div>
+
+  <!-- Pixel noise (black, 1×1) — ambient -->
+  <div class="tile t-noise" aria-hidden="true">
+    <canvas id="c-noise"></canvas>
+  </div>
+
+  <!-- Experience waves (black, wide 3×1) → Experience -->
+  <button class="tile t-xp" data-panel="xp" aria-label="Experience">
+    <span class="tile-tag">experience</span>
+    <span class="tile-plus">+</span>
+    <canvas id="c-wave"></canvas>
+  </button>
+
+  <!-- Stack (black, 1×1) → Skills -->
+  <button class="tile t-stack" data-panel="stack" aria-label="Stack">
+    <span class="tile-tag">stack</span>
+    <span class="tile-plus">+</span>
+    <canvas id="c-squares"></canvas>
+  </button>
+
+  <!-- Contact (white, 2×2) → Contact -->
+  <button class="tile t-contact is-white" data-panel="contact" aria-label="Contact">
+    <span class="tile-tag">contact</span>
+    <span class="tile-plus">+</span>
+    <span class="contact-big display">Say <em>hello.</em></span>
+    <span class="contact-dots"><i class="d red"></i><i class="d yellow"></i><i class="d green"></i><i class="d blue"></i></span>
+  </button>
+
+  <!-- Projects ticker (black, wide 4×1) → Projects -->
+  <button class="tile t-proj" data-panel="projects" aria-label="Projects">
+    <span class="tile-tag">work</span>
+    <span class="tile-plus">+</span>
+    <span class="ticker" aria-hidden="true">
+      <span class="ticker-inner display"><em>{projectTicker}</em>&nbsp;&nbsp;·&nbsp;&nbsp;<em>{projectTicker}</em></span>
+    </span>
+  </button>
+
+</div>
+
+<!-- ─── Panel overlay — opens with a pixel dissolve ──────────────────────────── -->
+<div class="panel" id="panel" hidden>
+  <canvas class="panel-fx" id="panel-fx"></canvas>
+  <div class="panel-scroll">
+    <div class="panel-body" id="panel-body"></div>
+  </div>
+  <button class="panel-close" id="panel-close" aria-label="Close">×</button>
+</div>
+
+<!-- ─── Panel contents (hidden sources) ──────────────────────────────────────── -->
+<div hidden id="src-about">
+  <p class="p-eyebrow">About</p>
+  <h2 class="display p-title">I make complex things<br /><em>quietly useful.</em></h2>
+  <p class="p-copy">{content.about}</p>
+  <p class="p-copy">
+    Away from the pipelines I'm usually deep in a game, writing music, or
+    prototyping something visual nobody asked for. This site is one of those
+    prototypes that escaped.
+  </p>
+  <div class="p-meta">
+    {content.education.map((e) => (
+      <p><em class="p-serif">{e.degree}</em> — {e.school}, {e.year}</p>
+    ))}
+    <p style="margin-top:8px;">{content.certifications.join("  ·  ")}</p>
+  </div>
+</div>
+
+<div hidden id="src-xp">
+  <p class="p-eyebrow">Experience</p>
+  <h2 class="display p-title">Where I've <em>been.</em></h2>
+  <div class="p-rows">
+    {content.experience.map((job, i) => (
+      <div class="p-row">
+        <span class="p-row-period">{job.period}</span>
+        <div>
+          <h3 class="p-serif p-row-name">{job.company}</h3>
+          <p class="p-row-sub">{job.role} — {job.location}</p>
+          <p class="p-row-tags">{job.tags.join(" · ")}</p>
+        </div>
+        <i class={`d ${["red", "yellow", "green", "blue"][i % 4]}`}></i>
+      </div>
+    ))}
+  </div>
+</div>
+
+<div hidden id="src-projects">
+  <p class="p-eyebrow">Selected work</p>
+  <h2 class="display p-title">Things I've <em>built.</em></h2>
+  <div class="p-rows">
+    {content.projects.map((p, i) => (
+      <div class="p-row">
+        <span class="p-row-period">{String(i + 1).padStart(2, "0")}</span>
+        <div>
+          <h3 class="p-serif p-row-name">{p.title}</h3>
+          <p class="p-row-sub">{p.description}</p>
+          <p class="p-row-tags">{p.tags.join(" · ")}</p>
+        </div>
+        <i class={`d ${["blue", "red", "green", "yellow", "red"][i % 5]}`}></i>
+      </div>
+    ))}
+  </div>
+</div>
+
+<div hidden id="src-stack">
+  <p class="p-eyebrow">Stack</p>
+  <h2 class="display p-title">Tools I <em>speak.</em></h2>
+  <div class="p-groups">
+    {Object.entries(content.skills).map(([group, items], gi) => (
+      <div class="p-group">
+        <h3 class="p-serif p-group-name">
+          <i class={`d ${["red", "blue", "yellow", "green"][gi % 4]}`}></i>
+          {group}
+        </h3>
+        <p class="p-group-items">{items.join("  ·  ")}</p>
+      </div>
+    ))}
+  </div>
+</div>
+
+<div hidden id="src-music">
+  <p class="p-eyebrow">Music</p>
+  <h2 class="display p-title">What I'm <em>hearing.</em></h2>
+  <div class="m-now">
+    <div class="m-art"><img id="m-art" src="" alt="" /></div>
+    <div class="m-meta">
+      <p class="p-serif m-title" id="m-title">—</p>
+      <p class="m-artist" id="m-artist">—</p>
+      <div class="m-row">
+        <button class="m-play" id="m-play">▶ Play</button>
+        <span class="m-ago" id="m-ago"></span>
+      </div>
+    </div>
+  </div>
+  <div id="m-yt-wrap" style="display:none;margin-top:14px;">
+    <iframe id="m-yt" width="100%" height="90" frameborder="0" allow="autoplay; encrypted-media" title="YouTube player"></iframe>
+  </div>
+  <ul class="m-recent" id="m-recent"></ul>
+  <p class="m-note" id="m-note" hidden>Scrobbling not connected yet — synced from YouTube Music via Last.fm.</p>
+</div>
+
+<div hidden id="src-contact">
+  <p class="p-eyebrow">Contact</p>
+  <h2 class="display p-title">Say <em>hello.</em></h2>
+  <a class="p-serif c-mail" href={`mailto:${content.email}`}>{content.email}</a>
+  <div class="c-row">
+    <a href={content.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href={content.resume} download>Resume ↓</a>
+  </div>
+</div>
+
+<style>
+  /* ── Grid ── */
+  .bento {
+    height: 100svh;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+    background: #0a0a0a;
+  }
+
+  .tile {
+    position: relative;
+    border-radius: 22px;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+    color: #ffffff;
+    font-family: inherit;
+    text-align: left;
+    padding: 0;
+    cursor: default;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  button.tile { cursor: pointer; }
+
+  button.tile:hover {
+    transform: scale(1.012);
+    border-color: rgba(255, 255, 255, 0.25);
+    z-index: 2;
+  }
+
+  .tile.is-white {
+    background: #ffffff;
+    color: #0a0a0a;
+    border-color: transparent;
+  }
+
+  button.tile.is-white:hover { border-color: rgba(10, 10, 10, 0.2); }
+
+  .tile canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .tile-tag {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.45;
+    z-index: 2;
+  }
+
+  .tile-plus {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.15rem;
+    opacity: 0.35;
+    z-index: 2;
+    transition: opacity 0.2s, transform 0.25s;
+  }
+
+  button.tile:hover .tile-plus { opacity: 1; transform: rotate(90deg); }
+
+  /* placements */
+  .t-id      { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .t-grid    { grid-column: 3 / 5; grid-row: 1 / 3; }
+  .t-music   { grid-column: 5 / 7; grid-row: 1; }
+  .t-clock   { grid-column: 5; grid-row: 2; }
+  .t-noise   { grid-column: 6; grid-row: 2; }
+  .t-xp      { grid-column: 1 / 4; grid-row: 3; }
+  .t-stack   { grid-column: 4; grid-row: 3; }
+  .t-contact { grid-column: 5 / 7; grid-row: 3 / 5; }
+  .t-proj    { grid-column: 1 / 5; grid-row: 4; }
+
+  /* Identity tile */
+  .t-id {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 34px;
+  }
+
+  .id-mark {
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.9;
+    font-weight: 500;
+  }
+
+  .id-mark em { color: #fb4b57; font-style: normal; }
+
+  .id-type {
+    margin-top: 16px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+    color: rgba(10, 10, 10, 0.6);
+    min-height: 1.6em;
+  }
+
+  .id-caret {
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    background: rgba(10, 10, 10, 0.6);
+    margin-left: 2px;
+    vertical-align: -0.12em;
+    animation: blink 1.1s step-end infinite;
+  }
+
+  /* Music tile */
+  .t-music { display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; gap: 12px; }
+
+  .eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 42%;
+  }
+
+  .eq i {
+    flex: 1;
+    max-width: 9px;
+    background: #ffffff;
+    border-radius: 2px;
+    transform-origin: bottom;
+    animation: eq-bounce 0.95s ease-in-out infinite;
+    height: 100%;
+    opacity: 0.9;
+  }
+
+  .eq i:nth-child(4n)  { background: #fb4b57; }
+  .eq i:nth-child(5n)  { background: #ffd534; }
+  .eq i:nth-child(6n)  { background: #59e05f; }
+  .eq i:nth-child(7n)  { background: #2bc6ff; }
+
+  .music-line {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Clock tile */
+  .t-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .clock { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 500; }
+
+  .clock-loc {
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.4;
+  }
+
+  /* XP tile */
+  .t-xp { padding: 0; }
+
+  /* Contact tile */
+  .t-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 34px;
+    gap: 18px;
+  }
+
+  .contact-big {
+    font-size: clamp(2rem, 4.4vw, 3.6rem);
+    font-weight: 500;
+  }
+
+  .contact-big em { font-weight: 400; }
+
+  .contact-dots { display: flex; gap: 7px; }
+
+  .d {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .d.red    { background: #fb4b57; }
+  .d.yellow { background: #ffd534; }
+  .d.green  { background: #59e05f; }
+  .d.blue   { background: #2bc6ff; }
+
+  /* Projects ticker */
+  .t-proj { display: flex; align-items: center; }
+
+  .ticker {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .ticker-inner {
+    display: inline-block;
+    font-size: clamp(1.5rem, 3vw, 2.4rem);
+    color: rgba(255, 255, 255, 0.85);
+    animation: ticker-scroll 28s linear infinite;
+    padding-right: 40px;
+  }
+
+  button.tile:hover .ticker-inner { animation-play-state: paused; }
+
+  @keyframes ticker-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── Panel overlay ── */
+  .panel {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+  }
+
+  .panel-fx {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .panel-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .panel-body {
+    width: min(760px, calc(100% - 48px));
+    padding: 110px 0 90px;
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .panel.show .panel-body { opacity: 1; transform: none; }
+
+  .panel-close {
+    position: absolute;
+    top: 22px;
+    right: 28px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: none;
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s 0.25s, transform 0.2s;
+    z-index: 3;
+  }
+
+  .panel.show .panel-close { opacity: 0.7; }
+  .panel-close:hover { opacity: 1 !important; transform: rotate(90deg); }
+
+  .panel.on-white { color: #0a0a0a; }
+  .panel.on-black { color: #ffffff; }
+
+  /* ── Panel typography (global-ish, scoped to overlay) ── */
+  .panel :global(.p-eyebrow) {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    opacity: 0.45;
+    margin-bottom: 18px;
+  }
+
+  .panel :global(.p-title) {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    margin-bottom: 34px;
+  }
+
+  .panel :global(.p-title em) { font-weight: 400; }
+
+  .panel :global(.p-serif) { font-family: 'Playfair Display', Georgia, serif; }
+
+  .panel :global(.p-copy) {
+    font-size: 1rem;
+    line-height: 1.85;
+    font-weight: 300;
+    opacity: 0.75;
+    max-width: 560px;
+    margin-bottom: 16px;
+  }
+
+  .panel :global(.p-meta) { margin-top: 30px; font-size: 0.85rem; opacity: 0.6; line-height: 1.9; font-weight: 300; }
+
+  .panel :global(.p-rows) { border-top: 1px solid currentColor; }
+
+  .panel :global(.p-row) {
+    display: grid;
+    grid-template-columns: 110px 1fr 16px;
+    gap: 24px;
+    align-items: baseline;
+    padding: 24px 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+  }
+
+  .panel :global(.p-row-period) {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+
+  .panel :global(.p-row-name) { font-size: 1.35rem; font-weight: 500; margin-bottom: 5px; }
+  .panel :global(.p-row-sub)  { font-size: 0.85rem; font-weight: 300; opacity: 0.65; margin-bottom: 8px; line-height: 1.65; }
+  .panel :global(.p-row-tags) { font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.4; }
+
+  .panel :global(.p-groups) { display: flex; flex-direction: column; gap: 34px; }
+  .panel :global(.p-group-name) { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 500; margin-bottom: 10px; }
+  .panel :global(.p-group-items) { font-size: 0.9rem; line-height: 2; font-weight: 300; opacity: 0.65; }
+
+  .panel :global(.d) { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
+  .panel :global(.d.red)    { background: #fb4b57; }
+  .panel :global(.d.yellow) { background: #ffd534; }
+  .panel :global(.d.green)  { background: #59e05f; }
+  .panel :global(.d.blue)   { background: #2bc6ff; }
+
+  /* Music panel */
+  .panel :global(.m-now) { display: flex; gap: 18px; align-items: center; }
+  .panel :global(.m-art) { width: 84px; height: 84px; border-radius: 6px; overflow: hidden; background: rgba(128,128,128,0.2); flex-shrink: 0; }
+  .panel :global(.m-art img) { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .panel :global(.m-art img.on) { display: block; }
+  .panel :global(.m-title) { font-size: 1.4rem; margin-bottom: 4px; }
+  .panel :global(.m-artist) { font-size: 0.85rem; opacity: 0.6; margin-bottom: 10px; }
+  .panel :global(.m-row) { display: flex; align-items: center; gap: 14px; }
+  .panel :global(.m-play) {
+    padding: 7px 18px;
+    border: 1px solid currentColor;
+    background: none;
+    color: inherit;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .panel :global(.m-ago) { font-size: 0.7rem; opacity: 0.45; }
+  .panel :global(.m-recent) { list-style: none; margin-top: 28px; border-top: 1px solid rgba(128,128,128,0.3); padding: 0; }
+  .panel :global(.m-recent li) {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(128,128,128,0.2);
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  .panel :global(.m-recent .t) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .panel :global(.m-recent .a) { font-size: 0.72rem; opacity: 0.45; white-space: nowrap; }
+  .panel :global(.m-note) { margin-top: 22px; font-size: 0.75rem; opacity: 0.5; }
+
+  /* Contact panel */
+  .panel :global(.c-mail) {
+    display: inline-block;
+    font-style: italic;
+    font-size: clamp(1.3rem, 3vw, 2.2rem);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 6px;
+    margin-bottom: 34px;
+  }
+  .panel :global(.c-mail:hover) { color: #fb4b57; }
+  .panel :global(.c-row) { display: flex; gap: 30px; }
+  .panel :global(.c-row a) {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  .panel :global(.c-row a:hover) { opacity: 1; }
+
+  /* ── Mobile ── */
+  @media (max-width: 880px) {
+    .bento {
+      height: auto;
+      min-height: 100svh;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: none;
+      grid-auto-rows: 150px;
+    }
+    .t-id      { grid-column: 1 / 3; grid-row: auto / span 2; }
+    .t-grid    { grid-column: 1 / 3; grid-row: auto / span 2; }
+    .t-music   { grid-column: 1 / 3; grid-row: auto; }
+    .t-clock   { grid-column: 1; grid-row: auto; }
+    .t-noise   { grid-column: 2; grid-row: auto; }
+    .t-xp      { grid-column: 1 / 3; grid-row: auto; }
+    .t-stack   { grid-column: 1; grid-row: auto; }
+    .t-contact { grid-column: 1 / 3; grid-row: auto / span 2; }
+    .t-proj    { grid-column: 1 / 3; grid-row: auto; }
+    .t-stack   { grid-column: 1 / 3; }
+  }
+</style>
+
+<script>
+  /* ════ Shared helpers ════ */
+  const ACCENTS = ["#fb4b57", "#ffd534", "#59e05f", "#2bc6ff"];
+
+  function canvasLoop(
+    id: string,
+    draw: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void
+  ) {
+    const canvas = document.getElementById(id) as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d")!;
+    let W = 0, H = 0;
+    const resize = () => {
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+    };
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+    let t = 0;
+    (function loop() {
+      ctx.clearRect(0, 0, W, H);
+      draw(ctx, W, H, t);
+      t += 0.016;
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ════ Identity tile — typing roles ════ */
+  const rolesEl = document.getElementById("id-roles");
+  if (rolesEl) {
+    const roles = ["srineet srigiri", "design enthusiast", "health informaticist", "musician", "gamer", "ai builder"];
+    let ri = 0, ci = 0, typing = true;
+    (function tick() {
+      rolesEl.textContent = roles[ri].slice(0, ci);
+      if (typing) {
+        ci < roles[ri].length ? (ci++, setTimeout(tick, 75)) : ((typing = false), setTimeout(tick, 2300));
+      } else {
+        ci > 0 ? (ci--, setTimeout(tick, 32)) : ((typing = true), (ri = (ri + 1) % roles.length), setTimeout(tick, 340));
+      }
+    })();
+  }
+
+  /* ════ Dot grid tile — Gaussian mouse pull ════ */
+  (() => {
+    const canvas = document.getElementById("c-grid") as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d")!;
+    const SPACING = 34, RADIUS = 130, STRENGTH = 26;
+    let W = 0, H = 0, cols = 0, rows = 0;
+    interface Dot { bx: number; by: number; x: number; y: number; accent: string | null }
+    let dots: Dot[] = [];
+    const m = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
+
+    const resize = () => {
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+      cols = Math.ceil(W / SPACING) + 1;
+      rows = Math.ceil(H / SPACING) + 1;
+      dots = [];
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++)
+          dots.push({
+            bx: c * SPACING + 10, by: r * SPACING + 10,
+            x: c * SPACING + 10, y: r * SPACING + 10,
+            accent: Math.random() < 0.02 ? ACCENTS[Math.floor(Math.random() * ACCENTS.length)] : null,
+          });
+    };
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+
+    canvas.parentElement!.addEventListener("pointermove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      m.tx = e.clientX - r.left;
+      m.ty = e.clientY - r.top;
+    }, { passive: true });
+    canvas.parentElement!.addEventListener("pointerleave", () => { m.tx = -9999; m.ty = -9999; });
+
+    (function frame() {
+      m.x += (m.tx - m.x) * 0.14;
+      m.y += (m.ty - m.y) * 0.14;
+      ctx.clearRect(0, 0, W, H);
+
+      for (const d of dots) {
+        const dx = d.bx - m.x, dy = d.by - m.y;
+        const dist = Math.hypot(dx, dy);
+        const fall = Math.exp(-((dist / (RADIUS * 0.6)) ** 2));
+        if (fall > 0.001 && dist > 0.01) {
+          d.x = d.bx - (dx / dist) * fall * STRENGTH;
+          d.y = d.by - (dy / dist) * fall * STRENGTH;
+        } else {
+          d.x += (d.bx - d.x) * 0.12;
+          d.y += (d.by - d.y) * 0.12;
+        }
+      }
+
+      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          const d = dots[i];
+          if (c < cols - 1) { ctx.moveTo(d.x, d.y); ctx.lineTo(dots[i + 1].x, dots[i + 1].y); }
+          if (r < rows - 1) { ctx.moveTo(d.x, d.y); ctx.lineTo(dots[i + cols].x, dots[i + cols].y); }
+        }
+      ctx.stroke();
+
+      for (const d of dots) {
+        const dist = Math.hypot(d.bx - m.x, d.by - m.y);
+        const glow = Math.exp(-((dist / (RADIUS * 0.9)) ** 2));
+        ctx.fillStyle = d.accent ?? "#ffffff";
+        ctx.globalAlpha = d.accent ? 0.55 + glow * 0.45 : 0.16 + glow * 0.7;
+        ctx.fillRect(d.x - 1, d.y - 1, 2.4, 2.4);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    })();
+  })();
+
+  /* ════ Noise tile ════ */
+  canvasLoop("c-noise", (ctx, w, h, t) => {
+    const cell = 9;
+    const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+    const seed = Math.floor(t * 4);
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        const v = Math.sin(c * 12.9898 + r * 78.233 + seed) * 43758.5453;
+        const rand = v - Math.floor(v);
+        if (rand > 0.74) {
+          ctx.fillStyle = rand > 0.988 ? "#fb4b57" : rand > 0.976 ? "#2bc6ff" : rand > 0.964 ? "#ffd534" : "rgba(255,255,255,0.8)";
+          ctx.fillRect(c * cell, r * cell, cell - 1.5, cell - 1.5);
+        }
+      }
+  });
+
+  /* ════ Waves tile ════ */
+  canvasLoop("c-wave", (ctx, w, h, t) => {
+    ctx.lineWidth = 1;
+    [0.55, 0.85, 1.25].forEach((f, i) => {
+      ctx.strokeStyle = `rgba(255,255,255,${0.5 - i * 0.15})`;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const y = h * 0.58 + Math.sin(x * 0.02 * f + t * (1.3 + i * 0.45)) * h * 0.2;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+  });
+
+  /* ════ Squares tile ════ */
+  canvasLoop("c-squares", (ctx, w, h, t) => {
+    const cx = w / 2, cy = h / 2;
+    const s = Math.min(w, h) * 0.26;
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let i = 0; i < 3; i++) {
+      ctx.rotate(t * (0.28 + i * 0.2) * (i % 2 ? -1 : 1));
+      ctx.strokeStyle = `rgba(255,255,255,${0.55 - i * 0.16})`;
+      const k = s * (1 - i * 0.26);
+      ctx.strokeRect(-k, -k, k * 2, k * 2);
+    }
+    ctx.restore();
+  });
+
+  /* ════ Clock tile ════ */
+  const clockEl = document.getElementById("clock");
+  if (clockEl) {
+    const fmt = new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Chicago",
+    });
+    const update = () => { clockEl.textContent = fmt.format(new Date()); };
+    update();
+    setInterval(update, 5000);
+  }
+
+  /* ════ Panel open/close with pixel dissolve ════ */
+  const panel = document.getElementById("panel")!;
+  const panelFx = document.getElementById("panel-fx") as HTMLCanvasElement;
+  const panelBody = document.getElementById("panel-body")!;
+  const fxCtx = panelFx.getContext("2d")!;
+
+  // white panels for tiles that are white, black otherwise
+  const PANEL_BG: Record<string, string> = {
+    about: "#ffffff", contact: "#ffffff",
+    xp: "#0a0a0a", projects: "#0a0a0a", stack: "#0a0a0a", music: "#0a0a0a",
+  };
+
+  let fxRaf = 0;
+
+  function dissolve(color: string, reverse: boolean, done?: () => void) {
+    cancelAnimationFrame(fxRaf);
+    const W = (panelFx.width = panelFx.offsetWidth);
+    const H = (panelFx.height = panelFx.offsetHeight);
+    const cell = Math.max(18, Math.round(W / 52));
+    const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
+
+    interface FxCell { th: number; accent: string | null }
+    const cells: FxCell[] = [];
+    for (let i = 0; i < cols * rows; i++)
+      cells.push({
+        th: Math.random() * 0.85,
+        accent: Math.random() < 0.012 ? ACCENTS[Math.floor(Math.random() * ACCENTS.length)] : null,
+      });
+
+    const DURATION = 520;
+    const start = performance.now();
+
+    function frame(now: number) {
+      let p = Math.min(1, (now - start) / DURATION);
+      if (reverse) p = 1 - p;
+      fxCtx.clearRect(0, 0, W, H);
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          const cellData = cells[r * cols + c];
+          if (p >= cellData.th) {
+            const isEdge = cellData.accent && Math.abs(p - cellData.th) < 0.14;
+            fxCtx.fillStyle = isEdge ? cellData.accent! : color;
+            fxCtx.fillRect(c * cell, r * cell, cell + 0.5, cell + 0.5);
+          }
+        }
+      if ((now - start) < DURATION) {
+        fxRaf = requestAnimationFrame(frame);
+      } else {
+        // settle: fully solid (open) or fully clear (close)
+        fxCtx.clearRect(0, 0, W, H);
+        if (!reverse) { fxCtx.fillStyle = color; fxCtx.fillRect(0, 0, W, H); }
+        done?.();
+      }
+    }
+    fxRaf = requestAnimationFrame(frame);
+  }
+
+  let openPanel: string | null = null;
+
+  function open(name: string) {
+    const src = document.getElementById(`src-${name}`);
+    if (!src) return;
+    openPanel = name;
+    const bg = PANEL_BG[name] ?? "#0a0a0a";
+    panelBody.innerHTML = src.innerHTML;
+    panel.hidden = false;
+    panel.classList.remove("on-white", "on-black");
+    panel.classList.add(bg === "#ffffff" ? "on-white" : "on-black");
+    document.body.style.overflow = "hidden";
+    dissolve(bg, false, () => panel.classList.add("show"));
+    if (name === "music") bindMusicPanel();
+  }
+
+  function close() {
+    if (!openPanel) return;
+    const bg = PANEL_BG[openPanel] ?? "#0a0a0a";
+    panel.classList.remove("show");
+    stopYt();
+    setTimeout(() => {
+      dissolve(bg, true, () => {
+        panel.hidden = true;
+        document.body.style.overflow = "";
+        openPanel = null;
+      });
+    }, 120);
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-panel]").forEach((el) => {
+    el.addEventListener("click", () => open(el.dataset.panel!));
+  });
+  document.getElementById("panel-close")!.addEventListener("click", close);
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
+  /* ════ Music — Last.fm via Railway API ════ */
+  const API_BASE = (import.meta.env.PUBLIC_MUSIC_API_URL as string | undefined) ?? "";
+
+  interface Track { title: string; artist: string; art?: string; ago?: string; nowPlaying?: boolean }
+  let tracks: Track[] = [];
+  let currentTrack = 0;
+  let playing = false;
+
+  const tileTrack = document.getElementById("tile-track");
+
+  function stopYt() {
+    playing = false;
+    const yt = document.getElementById("m-yt") as HTMLIFrameElement | null;
+    const wrap = document.getElementById("m-yt-wrap");
+    const btn = document.getElementById("m-play");
+    if (yt) yt.src = "";
+    if (wrap) wrap.style.display = "none";
+    if (btn) btn.textContent = "▶ Play";
+  }
+
+  function showTrack(t: Track) {
+    const titleEl = panelBody.querySelector<HTMLElement>("#m-title");
+    const artistEl = panelBody.querySelector<HTMLElement>("#m-artist");
+    const artEl = panelBody.querySelector<HTMLImageElement>("#m-art");
+    const agoEl = panelBody.querySelector<HTMLElement>("#m-ago");
+    if (!titleEl) return;
+    titleEl.textContent = t.title;
+    artistEl!.textContent = t.artist;
+    agoEl!.textContent = t.nowPlaying ? "live now" : (t.ago ?? "");
+    if (artEl) {
+      artEl.classList.remove("on");
+      if (t.art) { artEl.src = t.art; artEl.onload = () => artEl.classList.add("on"); }
+    }
+    stopYt();
+  }
+
+  function bindMusicPanel() {
+    if (tracks.length > 0) {
+      showTrack(tracks[currentTrack]);
+      const list = panelBody.querySelector<HTMLElement>("#m-recent");
+      if (list) {
+        list.innerHTML = "";
+        tracks.slice(1, 7).forEach((t, i) => {
+          const li = document.createElement("li");
+          const a = document.createElement("span"); a.className = "t p-serif"; a.textContent = t.title;
+          const b = document.createElement("span"); b.className = "a"; b.textContent = t.artist;
+          li.append(a, b);
+          li.addEventListener("click", () => { currentTrack = i + 1; showTrack(t); });
+          list.appendChild(li);
+        });
+      }
+    } else {
+      const note = panelBody.querySelector<HTMLElement>("#m-note");
+      if (note) note.hidden = false;
+    }
+
+    panelBody.querySelector<HTMLElement>("#m-play")?.addEventListener("click", () => {
+      const btn = panelBody.querySelector<HTMLElement>("#m-play")!;
+      if (playing) { stopYt(); return; }
+      const t = tracks[currentTrack];
+      if (!t) return;
+      const yt = panelBody.querySelector<HTMLIFrameElement>("#m-yt")!;
+      const wrap = panelBody.querySelector<HTMLElement>("#m-yt-wrap")!;
+      yt.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(`${t.artist} ${t.title}`)}&autoplay=1`;
+      wrap.style.display = "block";
+      playing = true;
+      btn.textContent = "⏹ Stop";
+    });
+  }
+
+  async function loadMusic() {
+    if (!API_BASE) {
+      if (tileTrack) tileTrack.textContent = "nothing playing yet";
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/api/music/recent`, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()) as Track[];
+      if (Array.isArray(data) && data.length > 0) {
+        tracks = data;
+        currentTrack = 0;
+        if (tileTrack) tileTrack.textContent = `${data[0].title} — ${data[0].artist}`;
+        if (openPanel === "music") bindMusicPanel();
+      }
+    } catch {
+      if (tileTrack) tileTrack.textContent = "nothing playing yet";
+    }
+  }
+
+  loadMusic();
+  setInterval(loadMusic, 180_000);
+</script>
