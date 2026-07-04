@@ -137,6 +137,15 @@
     color: rgba(255, 68, 102, 0.85);
   }
 
+  /* Section title — used across all sections */
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+  }
+
   /* Scroll-reveal base (Motion handles the actual animation) */
   .reveal { will-change: opacity, transform; }
 }
