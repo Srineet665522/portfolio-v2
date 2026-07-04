@@ -2,553 +2,272 @@
 import { content } from "../content";
 ---
 
-<section id="hero" class="hero-section">
-  <div class="hero-inner">
+<!-- ─── HERO — black, interactive dot grid, serif name ───────────────────────── -->
+<section id="hero" class="hero">
+  <canvas id="dot-grid" class="hero-canvas" aria-hidden="true"></canvas>
 
-    <!-- ── Left: text content ── -->
-    <div class="hero-left">
-      <p class="px-label hero-eyebrow">// PLAYER.ONE · LA VISTA, NE</p>
+  <div class="hero-content">
+    <p class="eyebrow hero-eyebrow">Portfolio — {content.location}</p>
 
-      <h1 class="hero-name">
-        <span class="name-first">{content.name.split(" ")[0]}</span>
-        <br />
-        <span class="name-last">{content.name.split(" ")[1]}</span>
-      </h1>
+    <h1 class="display hero-name">
+      {content.name.split(" ")[0]}
+      <em>{content.name.split(" ")[1]}</em>
+    </h1>
 
-      <!-- Role type cycler -->
-      <div class="role-row" aria-live="polite">
-        <span class="role-bracket opacity-40">[</span>
-        <span id="role-text" class="role-text"></span>
-        <span class="role-cursor"></span>
-        <span class="role-bracket opacity-40">]</span>
-      </div>
+    <p class="hero-line">
+      <span class="hero-role" id="role-text"></span><span class="hero-caret"></span>
+    </p>
 
-      <p class="hero-bio">
-        Design enthusiast. Health data builder. I make complex systems run quietly
-        and actually mean something — then obsess over how they look.
-      </p>
-
-      <div class="hero-ctas">
-        <a href="#projects" class="btn-primary">View Work →</a>
-        <a href={content.resume} download class="btn-outline">Resume ↓</a>
-        <a href={content.linkedin} target="_blank" rel="noopener" class="btn-outline">LinkedIn ↗</a>
-      </div>
-
-      <p class="scroll-hint">↓ scroll</p>
-    </div>
-
-    <!-- ── Right: abstract animated tile mosaic ── -->
-    <div class="hero-tiles" id="hero-tiles" aria-hidden="true">
-
-      <!-- Tile 1: Orbiting rings (2×2 large) -->
-      <div class="tile t-orb">
-        <canvas id="c-orb" class="tile-canvas"></canvas>
-      </div>
-
-      <!-- Tile 2: Waveform (1×2 tall) -->
-      <div class="tile t-wave">
-        <canvas id="c-wave" class="tile-canvas"></canvas>
-      </div>
-
-      <!-- Tile 3: Mini pixel grid (1×1) -->
-      <div class="tile t-pixels">
-        <div id="pixel-mini" class="pixel-mini"></div>
-      </div>
-
-      <!-- Tile 4: Music EQ bars (2×1) -->
-      <div class="tile t-eq">
-        <div class="eq-bars">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <div class="eq-bar" style={`animation-delay: ${(i * 0.08).toFixed(2)}s`}></div>
-          ))}
-        </div>
-      </div>
-
-      <!-- Tile 5: Pulse dot (1×1) -->
-      <div class="tile t-pulse">
-        <div class="pulse-dot"></div>
-      </div>
-
-      <!-- Tile 6: Initials glitch (1×1) -->
-      <div class="tile t-init">
-        <span class="init-text" data-text="SS">SS</span>
-      </div>
-
-      <!-- Tile 7: Flowing particles canvas (2×1) -->
-      <div class="tile t-flow">
-        <canvas id="c-flow" class="tile-canvas"></canvas>
-      </div>
-
-      <!-- Tile 8: Spiral geo (1×1) -->
-      <div class="tile t-geo">
-        <canvas id="c-geo" class="tile-canvas"></canvas>
-      </div>
-
+    <div class="hero-meta">
+      <span><span class="sq red"></span> health data</span>
+      <span><span class="sq yellow"></span> ai systems</span>
+      <span><span class="sq green"></span> music</span>
+      <span><span class="sq blue"></span> design</span>
     </div>
   </div>
+
+  <p class="hero-scroll">Keep scrolling</p>
 </section>
 
 <style>
-  .hero-section {
+  .hero {
+    position: relative;
     min-height: 100svh;
+    background: #0a0a0a;
     display: flex;
     align-items: center;
-    padding: 110px 52px 70px;
-    max-width: 1240px;
-    margin: 0 auto;
+    justify-content: center;
+    overflow: hidden;
   }
 
-  .hero-inner {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 72px;
-    align-items: center;
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
+    height: 100%;
   }
 
-  /* ── Left text ── */
-  .hero-left {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
+  .hero-content {
+    position: relative;
+    text-align: center;
+    padding: 0 24px;
   }
 
   .hero-eyebrow {
-    margin-bottom: 22px;
+    color: #fff;
+    margin-bottom: 26px;
     opacity: 0;
-    animation: rise 0.6s ease forwards 0.1s;
+    animation: drift-up 0.8s ease forwards 0.15s;
   }
 
   .hero-name {
-    font-size: clamp(4rem, 8.5vw, 9.5rem);
-    font-weight: 700;
-    line-height: 0.87;
-    letter-spacing: -0.045em;
-    margin-bottom: 28px;
+    font-size: clamp(3.4rem, 9vw, 8.2rem);
+    color: #ffffff;
+    margin-bottom: 30px;
     opacity: 0;
-    animation: rise 0.7s ease forwards 0.2s;
+    animation: drift-up 0.9s ease forwards 0.3s;
   }
 
-  .name-first {
-    background: linear-gradient(130deg, #00d8ff 0%, #1d90ff 60%, #8ab4ff 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .hero-name em {
+    font-style: italic;
+    font-weight: 400;
   }
 
-  .name-last { color: #d8e8ff; }
+  .hero-line {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1rem, 1.8vw, 1.35rem);
+    color: rgba(255, 255, 255, 0.65);
+    min-height: 1.9em;
+    margin-bottom: 34px;
+    opacity: 0;
+    animation: drift-up 0.9s ease forwards 0.5s;
+  }
 
-  .role-row {
+  .hero-caret {
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    background: rgba(255, 255, 255, 0.7);
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    animation: blink 1.1s step-end infinite;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.55);
+    opacity: 0;
+    animation: drift-up 0.9s ease forwards 0.65s;
+  }
+
+  .hero-meta span {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 0.55rem;
-    color: #00d8ff;
-    margin-bottom: 26px;
-    min-height: 2rem;
-    opacity: 0;
-    animation: rise 0.7s ease forwards 0.35s;
+    gap: 8px;
   }
 
-  .role-cursor {
-    display: inline-block;
-    width: 2px;
-    height: 0.9em;
-    background: #00d8ff;
-    animation: blink-cursor 1s step-end infinite;
-  }
-
-  .hero-bio {
-    font-size: clamp(0.9rem, 1.2vw, 1.06rem);
-    color: #3d5478;
-    line-height: 1.78;
-    max-width: 430px;
-    margin-bottom: 36px;
-    font-weight: 300;
-    opacity: 0;
-    animation: rise 0.7s ease forwards 0.45s;
-  }
-
-  .hero-ctas {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 28px;
-    opacity: 0;
-    animation: rise 0.7s ease forwards 0.55s;
-  }
-
-  .scroll-hint {
-    font-size: 0.75rem;
-    color: #1e2e44;
-    letter-spacing: 0.15em;
-    opacity: 0;
-    animation: rise 0.7s ease forwards 0.7s, blink-cursor 3s ease-in-out infinite 1s;
-  }
-
-  /* ── Tile Grid ── */
-  .hero-tiles {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: auto;
-    gap: 6px;
-    opacity: 0;
-    animation: rise 0.9s ease forwards 0.3s;
-  }
-
-  .tile {
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 3px;
-    overflow: hidden;
-    position: relative;
-    background: rgba(8, 10, 22, 0.9);
-    transition: border-color 0.3s, transform 0.3s;
-  }
-
-  .tile:hover {
-    border-color: rgba(255, 255, 255, 0.12);
-    transform: scale(1.015);
-    z-index: 2;
-  }
-
-  .tile-canvas { display: block; width: 100%; height: 100%; }
-
-  /* Grid placement */
-  .t-orb   { grid-column: 1 / 3; grid-row: 1; min-height: 180px; border-color: rgba(0,216,255,0.1); }
-  .t-wave  { grid-column: 3;     grid-row: 1 / 3; min-height: 180px; border-color: rgba(29,144,255,0.1); }
-  .t-pixels{ grid-column: 1;     grid-row: 2; min-height: 110px; }
-  .t-eq    { grid-column: 2;     grid-row: 2; min-height: 110px; border-color: rgba(255,209,102,0.1); }
-  .t-pulse { grid-column: 1;     grid-row: 3; min-height: 100px; border-color: rgba(34,255,136,0.1); display:flex; align-items:center; justify-content:center; }
-  .t-init  { grid-column: 2;     grid-row: 3; min-height: 100px; border-color: rgba(168,85,247,0.1); background:rgba(168,85,247,0.03); display:flex; align-items:center; justify-content:center; }
-  .t-flow  { grid-column: 1 / 3; grid-row: 4; min-height: 88px; }
-  .t-geo   { grid-column: 3;     grid-row: 3 / 5; min-height: 188px; border-color: rgba(255,209,102,0.08); }
-
-  /* EQ bars */
-  .eq-bars {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 3px;
-    height: 100%;
-    padding: 16px 12px;
-  }
-
-  .eq-bar {
-    flex: 1;
-    max-width: 8px;
-    background: linear-gradient(180deg, #ffd166, #ff9500);
-    border-radius: 2px 2px 0 0;
-    animation: bar-dance 1.1s ease-in-out infinite alternate;
-    box-shadow: 0 0 6px rgba(255,209,102,0.4);
-    min-height: 4px;
-  }
-
-  /* Pulse dot */
-  .pulse-dot {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #22ff88 0%, rgba(34,255,136,0.3) 70%);
-    animation: pulse-ring 2.2s ease-out infinite;
-    box-shadow: 0 0 16px rgba(34,255,136,0.4);
-  }
-
-  /* Initials */
-  .init-text {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 2rem;
-    color: rgba(168, 85, 247, 0.6);
-    text-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
-    position: relative;
-    animation: glitch 8s ease-in-out infinite;
-  }
-
-  /* Mini pixel grid */
-  .pixel-mini {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    grid-template-rows: repeat(6, 1fr);
-    gap: 1px;
-    padding: 4px;
-  }
-
-  @media (max-width: 1000px) {
-    .hero-section { grid-template-columns: 1fr !important; padding: 90px 24px 60px; }
-    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
-    .hero-name { font-size: clamp(3.5rem, 12vw, 6rem); }
+  .hero-scroll {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.45);
+    animation: blink 3.2s ease-in-out infinite;
   }
 
   @media (max-width: 640px) {
-    .hero-tiles { grid-template-columns: repeat(2, 1fr); }
-    .t-orb { grid-column: 1 / 3; }
-    .t-wave { grid-column: 1 / 3; grid-row: 2; min-height: 100px; }
-    .t-geo { display: none; }
-    .t-flow { grid-column: 1 / 3; }
-  }
-
-  @keyframes rise {
-    to { opacity: 1; transform: translateY(0); }
-    from { opacity: 0; transform: translateY(20px); }
+    .hero-meta { gap: 14px; }
   }
 </style>
 
 <script>
   /* ── Role cycler ── */
-  const el    = document.getElementById('role-text')!;
-  const roles = ['Gamer', 'Musician', 'Design Enthusiast', 'AI Builder', 'Health Data Nerd'];
-  let ri = 0, ci = 0, writing = true;
+  const roleEl = document.getElementById("role-text")!;
+  const roles = [
+    "design enthusiast",
+    "health informaticist",
+    "musician",
+    "gamer",
+    "ai builder",
+  ];
+  let ri = 0, ci = 0, typing = true;
 
-  function tick() {
-    el.textContent = roles[ri].slice(0, ci);
-    if (writing) {
+  function typeTick() {
+    roleEl.textContent = roles[ri].slice(0, ci);
+    if (typing) {
       ci < roles[ri].length
-        ? (ci++, setTimeout(tick, 80))
-        : (writing = false, setTimeout(tick, 2200));
+        ? (ci++, setTimeout(typeTick, 70))
+        : ((typing = false), setTimeout(typeTick, 2400));
     } else {
       ci > 0
-        ? (ci--, setTimeout(tick, 35))
-        : (writing = true, ri = (ri + 1) % roles.length, setTimeout(tick, 300));
+        ? (ci--, setTimeout(typeTick, 32))
+        : ((typing = true), (ri = (ri + 1) % roles.length), setTimeout(typeTick, 350));
     }
   }
-  setTimeout(tick, 900);
+  setTimeout(typeTick, 1000);
 
-  /* ── Tile: Mini pixel grid ── */
-  function buildPixelMini() {
-    const el = document.getElementById('pixel-mini');
-    if (!el) return;
-    const COLORS = ['', '#1d90ff', '#00d8ff', '#ffd166', '#22ff88', '#a855f7'];
-    const WEIGHTS = [0.65, 0.06, 0.08, 0.07, 0.07, 0.07];
-    const count = 8 * 6;
-    el.innerHTML = '';
-    const cells: HTMLDivElement[] = [];
+  /* ── Interactive dot grid (canvas 2D port of the Framer mesh) ──
+     Grid of dots joined by faint lines; vertices displace toward the
+     cursor with a Gaussian falloff — the "lens/pull" interaction. */
+  const canvas = document.getElementById("dot-grid") as HTMLCanvasElement;
+  const ctx = canvas.getContext("2d")!;
 
-    for (let i = 0; i < count; i++) {
-      const d = document.createElement('div');
-      d.style.cssText = 'border-radius:1px;transition:background 0.4s';
-      el.appendChild(d);
-      cells.push(d);
-    }
+  const SPACING = 44;
+  const RADIUS = 180;         // influence radius (px)
+  const STRENGTH = 34;        // max displacement (px)
+  const ACCENTS = ["#fb4b57", "#ffd534", "#59e05f", "#2bc6ff"];
 
-    function pick(): string {
-      const r = Math.random();
-      let acc = 0;
-      for (let i = 0; i < WEIGHTS.length; i++) {
-        acc += WEIGHTS[i];
-        if (r < acc) return COLORS[i];
+  let W = 0, H = 0;
+  let cols = 0, rows = 0;
+  interface Dot { bx: number; by: number; x: number; y: number; accent: string | null }
+  let dots: Dot[] = [];
+  const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+    cols = Math.ceil(W / SPACING) + 1;
+    rows = Math.ceil(H / SPACING) + 1;
+    dots = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        dots.push({
+          bx: c * SPACING,
+          by: r * SPACING,
+          x: c * SPACING,
+          y: r * SPACING,
+          accent: Math.random() < 0.012
+            ? ACCENTS[Math.floor(Math.random() * ACCENTS.length)]
+            : null,
+        });
       }
-      return '';
     }
-
-    function paint() {
-      cells.forEach(c => {
-        const col = pick();
-        c.style.background = col || 'rgba(255,255,255,0.03)';
-        if (col) c.style.boxShadow = `0 0 4px ${col}66`;
-        else c.style.boxShadow = '';
-      });
-    }
-
-    paint();
-    setInterval(paint, 1400);
-  }
-  buildPixelMini();
-
-  /* ── Canvas tiles ── */
-  const PI2 = Math.PI * 2;
-
-  function resizeCanvas(canvas: HTMLCanvasElement) {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
   }
 
-  /* Orb tile: rotating concentric rings */
-  function initOrb() {
-    const canvas = document.getElementById('c-orb') as HTMLCanvasElement;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d')!;
-    let W = 0, H = 0, angle = 0;
+  window.addEventListener("pointermove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouse.tx = e.clientX - rect.left;
+    mouse.ty = e.clientY - rect.top;
+  }, { passive: true });
 
-    function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
-    resize();
-    new ResizeObserver(resize).observe(canvas);
+  window.addEventListener("pointerleave", () => {
+    mouse.tx = -9999;
+    mouse.ty = -9999;
+  });
 
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      const cx = W / 2, cy = H / 2;
-      const maxR = Math.min(W, H) * 0.42;
+  function frame() {
+    // Smooth mouse follow (lerp, like the original's 12×delta)
+    mouse.x += (mouse.tx - mouse.x) * 0.14;
+    mouse.y += (mouse.ty - mouse.y) * 0.14;
 
-      // Draw rings
-      const rings = [
-        { r: maxR * 0.95, color: 'rgba(0,216,255,0.12)', w: 1, speed: 0.4 },
-        { r: maxR * 0.75, color: 'rgba(0,216,255,0.2)', w: 1, speed: -0.6 },
-        { r: maxR * 0.55, color: 'rgba(29,144,255,0.3)', w: 1.5, speed: 0.9 },
-        { r: maxR * 0.35, color: 'rgba(0,216,255,0.5)', w: 2, speed: -1.2 },
-      ];
+    ctx.clearRect(0, 0, W, H);
 
-      rings.forEach((ring, i) => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, ring.r, 0, PI2);
-        ctx.strokeStyle = ring.color;
-        ctx.lineWidth = ring.w;
-        ctx.stroke();
-
-        // Orbiting dot on each ring
-        const a = angle * ring.speed + (i * PI2) / rings.length;
-        const dx = cx + Math.cos(a) * ring.r;
-        const dy = cy + Math.sin(a) * ring.r;
-        ctx.beginPath();
-        ctx.arc(dx, dy, ring.w * 2.5, 0, PI2);
-        ctx.fillStyle = ring.color.replace('0.', '0.9').replace(/,[^,]+\)/, ')');
-        ctx.fill();
-      });
-
-      // Center glow
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.2);
-      grad.addColorStop(0, 'rgba(0,216,255,0.4)');
-      grad.addColorStop(1, 'rgba(0,216,255,0)');
-      ctx.beginPath();
-      ctx.arc(cx, cy, maxR * 0.2, 0, PI2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      angle += 0.008;
-      requestAnimationFrame(draw);
+    // Displace vertices — Gaussian falloff from cursor
+    for (const d of dots) {
+      const dx = d.bx - mouse.x;
+      const dy = d.by - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      const falloff = Math.exp(-((dist / (RADIUS * 0.6)) ** 2));
+      if (falloff > 0.001 && dist > 0.01) {
+        // pull toward cursor
+        d.x = d.bx - (dx / dist) * falloff * STRENGTH;
+        d.y = d.by - (dy / dist) * falloff * STRENGTH;
+      } else {
+        d.x += (d.bx - d.x) * 0.12;
+        d.y += (d.by - d.y) * 0.12;
+      }
     }
-    draw();
-  }
 
-  /* Wave tile: animated sine wave */
-  function initWave() {
-    const canvas = document.getElementById('c-wave') as HTMLCanvasElement;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d')!;
-    let W = 0, H = 0, phase = 0;
-
-    function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
-    resize();
-    new ResizeObserver(resize).observe(canvas);
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-
-      // Draw multiple waves
-      [
-        { amp: H * 0.22, freq: 0.025, speed: 0.04, color: 'rgba(29,144,255,0.7)', lw: 1.5 },
-        { amp: H * 0.15, freq: 0.04,  speed: -0.06, color: 'rgba(0,216,255,0.5)', lw: 1 },
-        { amp: H * 0.10, freq: 0.06,  speed: 0.08, color: 'rgba(0,216,255,0.3)', lw: 0.8 },
-      ].forEach(w => {
-        ctx.beginPath();
-        for (let x = 0; x <= W; x += 2) {
-          const y = H / 2 + Math.sin(x * w.freq + phase * w.speed * 20) * w.amp;
-          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    // Lines (faint)
+    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        const d = dots[i];
+        if (c < cols - 1) {
+          const right = dots[i + 1];
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(right.x, right.y);
         }
-        ctx.strokeStyle = w.color;
-        ctx.lineWidth = w.lw;
-        ctx.stroke();
-      });
-
-      phase += 0.02;
-      requestAnimationFrame(draw);
+        if (r < rows - 1) {
+          const below = dots[i + cols];
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(below.x, below.y);
+        }
+      }
     }
-    draw();
+    ctx.stroke();
+
+    // Dots — brighter near the cursor
+    for (const d of dots) {
+      const dist = Math.hypot(d.bx - mouse.x, d.by - mouse.y);
+      const glow = Math.exp(-((dist / (RADIUS * 0.9)) ** 2));
+      if (d.accent) {
+        ctx.fillStyle = d.accent;
+        ctx.globalAlpha = 0.5 + glow * 0.5;
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = 0.14 + glow * 0.7;
+      }
+      ctx.fillRect(d.x - 1, d.y - 1, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(frame);
   }
 
-  /* Flow tile: drifting particles */
-  function initFlow() {
-    const canvas = document.getElementById('c-flow') as HTMLCanvasElement;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d')!;
-    let W = 0, H = 0;
-
-    function resize() {
-      W = canvas.width = canvas.offsetWidth;
-      H = canvas.height = canvas.offsetHeight;
-    }
-    resize();
-    new ResizeObserver(resize).observe(canvas);
-
-    const COLORS = ['#1d90ff', '#00d8ff', '#ffd166', '#22ff88'];
-    const particles = Array.from({ length: 30 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.002,
-      vy: (Math.random() - 0.5) * 0.002,
-      r: Math.random() * 2 + 1,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      alpha: Math.random() * 0.6 + 0.3,
-    }));
-
-    function draw() {
-      ctx.fillStyle = 'rgba(8,10,22,0.15)';
-      ctx.fillRect(0, 0, W, H);
-
-      particles.forEach(p => {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0) p.x = 1; if (p.x > 1) p.x = 0;
-        if (p.y < 0) p.y = 1; if (p.y > 1) p.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(p.x * W, p.y * H, p.r, 0, PI2);
-        ctx.fillStyle = p.color + Math.round(p.alpha * 255).toString(16).padStart(2, '0');
-        ctx.fill();
-      });
-
-      requestAnimationFrame(draw);
-    }
-    draw();
-  }
-
-  /* Geo tile: rotating geometry */
-  function initGeo() {
-    const canvas = document.getElementById('c-geo') as HTMLCanvasElement;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d')!;
-    let W = 0, H = 0, angle = 0;
-
-    function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
-    resize();
-    new ResizeObserver(resize).observe(canvas);
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      const cx = W / 2, cy = H / 2;
-      const size = Math.min(W, H) * 0.35;
-
-      ctx.save();
-      ctx.translate(cx, cy);
-
-      // Outer square rotating
-      ctx.rotate(angle);
-      ctx.strokeStyle = 'rgba(255,209,102,0.4)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(-size, -size, size * 2, size * 2);
-
-      // Inner square counter-rotating
-      ctx.rotate(-angle * 2.3);
-      ctx.strokeStyle = 'rgba(255,209,102,0.25)';
-      ctx.lineWidth = 0.8;
-      ctx.strokeRect(-size * 0.65, -size * 0.65, size * 1.3, size * 1.3);
-
-      // Center diamond
-      ctx.rotate(angle * 0.5 + Math.PI / 4);
-      ctx.strokeStyle = 'rgba(255,209,102,0.6)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(-size * 0.3, -size * 0.3, size * 0.6, size * 0.6);
-
-      ctx.restore();
-
-      angle += 0.006;
-      requestAnimationFrame(draw);
-    }
-    draw();
-  }
-
-  // Init all canvas tiles
-  initOrb();
-  initWave();
-  initFlow();
-  initGeo();
+  resize();
+  new ResizeObserver(resize).observe(canvas);
+  frame();
 </script>

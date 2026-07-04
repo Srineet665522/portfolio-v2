@@ -2,11 +2,11 @@
 import Layout from "../layouts/Layout.astro";
 import Nav from "../components/Nav.astro";
 import Hero from "../components/Hero.astro";
+import PixelTransition from "../components/PixelTransition.astro";
 import About from "../components/About.astro";
 import Projects from "../components/Projects.astro";
 import Skills from "../components/Skills.astro";
 import Contact from "../components/Contact.astro";
-import PixelDissolver from "../components/PixelDissolver.astro";
 import MusicWidget from "../components/MusicWidget.astro";
 ---
 
@@ -17,21 +17,25 @@ import MusicWidget from "../components/MusicWidget.astro";
   <main>
     <Hero />
 
-    <PixelDissolver id="pd1" />
+    <PixelTransition from="black" to="white" mode="random" />
 
     <About />
 
-    <PixelDissolver id="pd2" />
+    <PixelTransition from="white" to="black" mode="wave" />
 
     <Projects />
 
+    <PixelTransition from="black" to="white" mode="diagonal" />
+
     <Skills />
+
+    <PixelTransition from="white" to="black" mode="random" />
 
     <Contact />
   </main>
 </Layout>
 
-<!-- ── Scroll reveal (Motion) ── -->
+<!-- ── Scroll reveal ── -->
 <script>
   import { animate, inView } from "motion";
 
@@ -39,18 +43,17 @@ import MusicWidget from "../components/MusicWidget.astro";
 
   document.querySelectorAll<HTMLElement>(".reveal").forEach((el) => {
     el.style.opacity = "0";
-    el.style.transform = "translateY(28px)";
-
+    el.style.transform = "translateY(26px)";
     inView(
       el,
       ({ target }) => {
         animate(
           target as HTMLElement,
-          { opacity: [0, 1], y: [28, 0] },
-          { duration: 0.65, easing: ease }
+          { opacity: [0, 1], y: [26, 0] },
+          { duration: 0.7, easing: ease }
         );
       },
-      { amount: 0.1 }
+      { amount: 0.15 }
     );
   });
 </script>

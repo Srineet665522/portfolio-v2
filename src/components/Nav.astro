@@ -1,18 +1,16 @@
 ---
-// Navigation — scroll-aware, fixed, hide-on-down / show-on-up
+// Minimal fixed nav. White text + mix-blend-mode:difference means it
+// automatically inverts to black over the white sections.
 ---
 
 <nav id="site-nav">
   <div class="nav-inner">
-    <a href="#hero" class="nav-logo">
-      <span class="logo-px">SS</span>
-      <span class="logo-line">|</span>
-    </a>
+    <a href="#hero" class="nav-logo display"><em>S.</em></a>
     <div class="nav-links">
-      <a href="#about"   class="nav-link">about</a>
-      <a href="#projects" class="nav-link">work</a>
-      <a href="#skills"  class="nav-link">stack</a>
-      <a href="#contact" class="nav-link">contact</a>
+      <a href="#about">About</a>
+      <a href="#projects">Work</a>
+      <a href="#skills">Stack</a>
+      <a href="#contact">Contact</a>
     </div>
   </div>
 </nav>
@@ -20,24 +18,20 @@
 <style>
   #site-nav {
     position: fixed;
-    top: 0; left: 0; right: 0;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: 1000;
-    padding: 20px 52px;
-    transition: background 0.35s, transform 0.35s, border-color 0.35s;
-    animation: nav-appear 0.7s ease forwards;
+    padding: 26px 48px;
+    mix-blend-mode: difference;
+    color: #ffffff;
+    transition: transform 0.35s ease;
   }
 
-  #site-nav.scrolled {
-    background: rgba(5, 5, 14, 0.85);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  }
-
-  #site-nav.hidden { transform: translateY(-100%); }
+  #site-nav.hidden { transform: translateY(-110%); }
 
   .nav-inner {
-    max-width: 1200px;
+    max-width: 1160px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -45,63 +39,41 @@
   }
 
   .nav-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
+    font-size: 1.5rem;
+    color: #ffffff;
   }
 
-  .logo-px {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 0.65rem;
-    color: #00d8ff;
-    letter-spacing: 0.06em;
-    text-shadow: 0 0 10px rgba(0, 216, 255, 0.6);
-  }
-
-  .logo-line {
-    color: rgba(255, 255, 255, 0.12);
-    font-size: 1rem;
-    font-weight: 300;
-  }
+  .nav-logo em { font-weight: 500; }
 
   .nav-links {
     display: flex;
-    align-items: center;
-    gap: 2px;
+    gap: 34px;
   }
 
-  .nav-link {
-    padding: 8px 16px;
-    border-radius: 2px;
+  .nav-links a {
     font-size: 0.78rem;
-    font-weight: 450;
-    color: rgba(216, 232, 255, 0.45);
-    transition: color 0.15s, background 0.15s;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    transition: color 0.2s;
   }
 
-  .nav-link:hover {
-    color: #d8e8ff;
-    background: rgba(255, 255, 255, 0.04);
-  }
+  .nav-links a:hover { color: #ffffff; }
 
   @media (max-width: 640px) {
-    #site-nav { padding: 16px 20px; }
-    .nav-links { gap: 0; }
-    .nav-link  { padding: 6px 10px; font-size: 0.72rem; }
+    #site-nav { padding: 20px 22px; }
+    .nav-links { gap: 18px; }
+    .nav-links a { font-size: 0.68rem; }
   }
 </style>
 
 <script>
-  const nav = document.getElementById('site-nav')!;
+  const nav = document.getElementById("site-nav")!;
   let lastY = 0;
-
-  window.addEventListener('scroll', () => {
+  window.addEventListener("scroll", () => {
     const y = window.scrollY;
-    nav.classList.toggle('scrolled', y > 40);
-    if (y > lastY + 10 && y > 200) nav.classList.add('hidden');
-    if (y < lastY - 8 || y < 80) nav.classList.remove('hidden');
+    if (y > lastY + 10 && y > 200) nav.classList.add("hidden");
+    if (y < lastY - 8 || y < 80) nav.classList.remove("hidden");
     lastY = y;
   }, { passive: true });
 </script>
