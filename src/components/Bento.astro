@@ -4,7 +4,7 @@ import { content } from "../content";
 const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 ---
 
-<!-- ─── BENTO — one screen, rounded tiles, click to open ─────────────────────── -->
+<!-- ─── BENTO — one screen, textured tiles, popups spring out on click ───────── -->
 <div class="bento" id="bento">
 
   <!-- Identity (white, 2×2) → About -->
@@ -77,18 +77,11 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 
 </div>
 
-<!-- ─── Panel overlay — opens with a pixel dissolve ──────────────────────────── -->
-<div class="panel" id="panel" hidden>
-  <canvas class="panel-fx" id="panel-fx"></canvas>
-  <div class="panel-scroll">
-    <div class="panel-body" id="panel-body"></div>
-  </div>
-  <button class="panel-close" id="panel-close" aria-label="Close">×</button>
-</div>
+<!-- Popup layer — floating cards live here -->
+<div id="pop-layer"></div>
 
 <!-- ─── Panel contents (hidden sources) ──────────────────────────────────────── -->
 <div hidden id="src-about">
-  <p class="p-eyebrow">About</p>
   <h2 class="display p-title">I make complex things<br /><em>quietly useful.</em></h2>
   <p class="p-copy">{content.about}</p>
   <p class="p-copy">
@@ -105,7 +98,6 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 </div>
 
 <div hidden id="src-xp">
-  <p class="p-eyebrow">Experience</p>
   <h2 class="display p-title">Where I've <em>been.</em></h2>
   <div class="p-rows">
     {content.experience.map((job, i) => (
@@ -123,7 +115,6 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 </div>
 
 <div hidden id="src-projects">
-  <p class="p-eyebrow">Selected work</p>
   <h2 class="display p-title">Things I've <em>built.</em></h2>
   <div class="p-rows">
     {content.projects.map((p, i) => (
@@ -141,7 +132,6 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 </div>
 
 <div hidden id="src-stack">
-  <p class="p-eyebrow">Stack</p>
   <h2 class="display p-title">Tools I <em>speak.</em></h2>
   <div class="p-groups">
     {Object.entries(content.skills).map(([group, items], gi) => (
@@ -157,28 +147,26 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 </div>
 
 <div hidden id="src-music">
-  <p class="p-eyebrow">Music</p>
   <h2 class="display p-title">What I'm <em>hearing.</em></h2>
   <div class="m-now">
-    <div class="m-art"><img id="m-art" src="" alt="" /></div>
+    <div class="m-art"><img class="m-art-img" src="" alt="" /></div>
     <div class="m-meta">
-      <p class="p-serif m-title" id="m-title">—</p>
-      <p class="m-artist" id="m-artist">—</p>
+      <p class="p-serif m-title">—</p>
+      <p class="m-artist">—</p>
       <div class="m-row">
-        <button class="m-play" id="m-play">▶ Play</button>
-        <span class="m-ago" id="m-ago"></span>
+        <button class="m-play">▶ Play</button>
+        <span class="m-ago"></span>
       </div>
     </div>
   </div>
-  <div id="m-yt-wrap" style="display:none;margin-top:14px;">
-    <iframe id="m-yt" width="100%" height="90" frameborder="0" allow="autoplay; encrypted-media" title="YouTube player"></iframe>
+  <div class="m-yt-wrap" style="display:none;margin-top:14px;">
+    <iframe class="m-yt" width="100%" height="90" frameborder="0" allow="autoplay; encrypted-media" title="YouTube player"></iframe>
   </div>
-  <ul class="m-recent" id="m-recent"></ul>
-  <p class="m-note" id="m-note" hidden>Scrobbling not connected yet — synced from YouTube Music via Last.fm.</p>
+  <ul class="m-recent"></ul>
+  <p class="m-note" hidden>Scrobbling not connected yet — synced from YouTube Music via Last.fm.</p>
 </div>
 
 <div hidden id="src-contact">
-  <p class="p-eyebrow">Contact</p>
   <h2 class="display p-title">Say <em>hello.</em></h2>
   <a class="p-serif c-mail" href={`mailto:${content.email}`}>{content.email}</a>
   <div class="c-row">
@@ -210,16 +198,18 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     text-align: left;
     padding: 0;
     cursor: default;
-    transition: transform 0.25s ease, border-color 0.25s ease;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
   }
 
   button.tile { cursor: pointer; }
 
   button.tile:hover {
-    transform: scale(1.012);
+    transform: scale(1.015);
     border-color: rgba(255, 255, 255, 0.25);
     z-index: 2;
   }
+
+  button.tile:active { transform: scale(0.985); transition-duration: 0.15s; }
 
   .tile.is-white {
     background: #ffffff;
@@ -237,27 +227,111 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     display: block;
   }
 
+  /* ── Per-tile textures (::before overlays, pointer-transparent) ── */
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* identity: paper grain + faint halftone in the corner */
+  .t-id::before {
+    background-image:
+      radial-gradient(rgba(10, 10, 10, 0.14) 1px, transparent 1.3px),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    background-size: 13px 13px, 180px 180px;
+    -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 52%), linear-gradient(#000, #000);
+    -webkit-mask-composite: source-in;
+    mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 52%);
+    opacity: 0.5;
+  }
+
+  /* dot grid: vignette */
+  .t-grid::before {
+    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
+  }
+
+  /* music: vinyl grooves from a corner */
+  .t-music::before {
+    background: repeating-radial-gradient(
+      circle at 88% 10%,
+      rgba(255, 255, 255, 0.055) 0 1px,
+      transparent 1px 8px
+    );
+  }
+
+  /* clock: radar rings */
+  .t-clock::before {
+    background: repeating-radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.06) 0 1px,
+      transparent 1px 22px
+    );
+  }
+
+  /* xp: vertical pinstripes */
+  .t-xp::before {
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.028) 0 1px,
+      transparent 1px 9px
+    );
+  }
+
+  /* stack: diagonal hatch */
+  .t-stack::before {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.04) 0 1px,
+      transparent 1px 9px
+    );
+  }
+
+  /* contact: halftone dot ramp */
+  .t-contact::before {
+    background-image: radial-gradient(rgba(10, 10, 10, 0.5) 1.2px, transparent 1.6px);
+    background-size: 12px 12px;
+    -webkit-mask-image: linear-gradient(215deg, #000 0%, transparent 42%);
+    mask-image: linear-gradient(215deg, #000 0%, transparent 42%);
+    opacity: 0.35;
+  }
+
+  /* projects: scanlines */
+  .t-proj::before {
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.035) 0 1px,
+      transparent 1px 7px
+    );
+  }
+
+  /* noise tile: none (canvas is the texture) */
+  .t-noise::before { display: none; }
+
   .tile-tag {
     position: absolute;
     top: 16px;
     left: 18px;
-    font-size: 0.62rem;
-    font-weight: 600;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 400;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     opacity: 0.45;
-    z-index: 2;
+    z-index: 3;
   }
 
   .tile-plus {
     position: absolute;
     top: 12px;
     right: 16px;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Instrument Serif', Georgia, serif;
     font-size: 1.15rem;
     opacity: 0.35;
-    z-index: 2;
-    transition: opacity 0.2s, transform 0.25s;
+    z-index: 3;
+    transition: opacity 0.25s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   button.tile:hover .tile-plus { opacity: 1; transform: rotate(90deg); }
@@ -285,18 +359,22 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
   .id-mark {
     font-size: clamp(4rem, 10vw, 9rem);
     line-height: 0.9;
-    font-weight: 500;
+    font-weight: 400;
+    position: relative;
+    z-index: 2;
   }
 
   .id-mark em { color: #fb4b57; font-style: normal; }
 
   .id-type {
     margin-top: 16px;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Instrument Serif', Georgia, serif;
     font-style: italic;
     font-size: clamp(0.95rem, 1.6vw, 1.25rem);
     color: rgba(10, 10, 10, 0.6);
     min-height: 1.6em;
+    position: relative;
+    z-index: 2;
   }
 
   .id-caret {
@@ -317,6 +395,8 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     align-items: flex-end;
     gap: 4px;
     height: 42%;
+    position: relative;
+    z-index: 2;
   }
 
   .eq i {
@@ -336,11 +416,14 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
   .eq i:nth-child(7n)  { background: #2bc6ff; }
 
   .music-line {
-    font-size: 0.72rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.66rem;
     color: rgba(255, 255, 255, 0.5);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    position: relative;
+    z-index: 2;
   }
 
   /* Clock tile */
@@ -352,17 +435,17 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     gap: 6px;
   }
 
-  .clock { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 500; }
+  .clock { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 400; position: relative; z-index: 2; }
 
   .clock-loc {
-    font-size: 0.58rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     opacity: 0.4;
+    position: relative;
+    z-index: 2;
   }
-
-  /* XP tile */
-  .t-xp { padding: 0; }
 
   /* Contact tile */
   .t-contact {
@@ -376,12 +459,14 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 
   .contact-big {
     font-size: clamp(2rem, 4.4vw, 3.6rem);
-    font-weight: 500;
+    font-weight: 400;
+    position: relative;
+    z-index: 2;
   }
 
   .contact-big em { font-weight: 400; }
 
-  .contact-dots { display: flex; gap: 7px; }
+  .contact-dots { display: flex; gap: 7px; position: relative; z-index: 2; }
 
   .d {
     display: inline-block;
@@ -405,6 +490,8 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     white-space: nowrap;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    position: relative;
+    z-index: 2;
   }
 
   .ticker-inner {
@@ -422,177 +509,6 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     to   { transform: translateX(-50%); }
   }
 
-  /* ── Panel overlay ── */
-  .panel {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-  }
-
-  .panel-fx {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .panel-scroll {
-    position: absolute;
-    inset: 0;
-    overflow-y: auto;
-    display: flex;
-    justify-content: center;
-  }
-
-  .panel-body {
-    width: min(760px, calc(100% - 48px));
-    padding: 110px 0 90px;
-    opacity: 0;
-    transform: translateY(22px);
-    transition: opacity 0.45s ease, transform 0.45s ease;
-  }
-
-  .panel.show .panel-body { opacity: 1; transform: none; }
-
-  .panel-close {
-    position: absolute;
-    top: 22px;
-    right: 28px;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    border: 1px solid currentColor;
-    background: none;
-    color: inherit;
-    font-size: 1.5rem;
-    line-height: 1;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.3s 0.25s, transform 0.2s;
-    z-index: 3;
-  }
-
-  .panel.show .panel-close { opacity: 0.7; }
-  .panel-close:hover { opacity: 1 !important; transform: rotate(90deg); }
-
-  .panel.on-white { color: #0a0a0a; }
-  .panel.on-black { color: #ffffff; }
-
-  /* ── Panel typography (global-ish, scoped to overlay) ── */
-  .panel :global(.p-eyebrow) {
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    opacity: 0.45;
-    margin-bottom: 18px;
-  }
-
-  .panel :global(.p-title) {
-    font-size: clamp(2.2rem, 5vw, 3.8rem);
-    margin-bottom: 34px;
-  }
-
-  .panel :global(.p-title em) { font-weight: 400; }
-
-  .panel :global(.p-serif) { font-family: 'Playfair Display', Georgia, serif; }
-
-  .panel :global(.p-copy) {
-    font-size: 1rem;
-    line-height: 1.85;
-    font-weight: 300;
-    opacity: 0.75;
-    max-width: 560px;
-    margin-bottom: 16px;
-  }
-
-  .panel :global(.p-meta) { margin-top: 30px; font-size: 0.85rem; opacity: 0.6; line-height: 1.9; font-weight: 300; }
-
-  .panel :global(.p-rows) { border-top: 1px solid currentColor; }
-
-  .panel :global(.p-row) {
-    display: grid;
-    grid-template-columns: 110px 1fr 16px;
-    gap: 24px;
-    align-items: baseline;
-    padding: 24px 0;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.3);
-  }
-
-  .panel :global(.p-row-period) {
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    opacity: 0.5;
-  }
-
-  .panel :global(.p-row-name) { font-size: 1.35rem; font-weight: 500; margin-bottom: 5px; }
-  .panel :global(.p-row-sub)  { font-size: 0.85rem; font-weight: 300; opacity: 0.65; margin-bottom: 8px; line-height: 1.65; }
-  .panel :global(.p-row-tags) { font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.4; }
-
-  .panel :global(.p-groups) { display: flex; flex-direction: column; gap: 34px; }
-  .panel :global(.p-group-name) { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 500; margin-bottom: 10px; }
-  .panel :global(.p-group-items) { font-size: 0.9rem; line-height: 2; font-weight: 300; opacity: 0.65; }
-
-  .panel :global(.d) { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
-  .panel :global(.d.red)    { background: #fb4b57; }
-  .panel :global(.d.yellow) { background: #ffd534; }
-  .panel :global(.d.green)  { background: #59e05f; }
-  .panel :global(.d.blue)   { background: #2bc6ff; }
-
-  /* Music panel */
-  .panel :global(.m-now) { display: flex; gap: 18px; align-items: center; }
-  .panel :global(.m-art) { width: 84px; height: 84px; border-radius: 6px; overflow: hidden; background: rgba(128,128,128,0.2); flex-shrink: 0; }
-  .panel :global(.m-art img) { width: 100%; height: 100%; object-fit: cover; display: none; }
-  .panel :global(.m-art img.on) { display: block; }
-  .panel :global(.m-title) { font-size: 1.4rem; margin-bottom: 4px; }
-  .panel :global(.m-artist) { font-size: 0.85rem; opacity: 0.6; margin-bottom: 10px; }
-  .panel :global(.m-row) { display: flex; align-items: center; gap: 14px; }
-  .panel :global(.m-play) {
-    padding: 7px 18px;
-    border: 1px solid currentColor;
-    background: none;
-    color: inherit;
-    border-radius: 100px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .panel :global(.m-ago) { font-size: 0.7rem; opacity: 0.45; }
-  .panel :global(.m-recent) { list-style: none; margin-top: 28px; border-top: 1px solid rgba(128,128,128,0.3); padding: 0; }
-  .panel :global(.m-recent li) {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(128,128,128,0.2);
-    cursor: pointer;
-    font-size: 0.88rem;
-  }
-  .panel :global(.m-recent .t) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .panel :global(.m-recent .a) { font-size: 0.72rem; opacity: 0.45; white-space: nowrap; }
-  .panel :global(.m-note) { margin-top: 22px; font-size: 0.75rem; opacity: 0.5; }
-
-  /* Contact panel */
-  .panel :global(.c-mail) {
-    display: inline-block;
-    font-style: italic;
-    font-size: clamp(1.3rem, 3vw, 2.2rem);
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 6px;
-    margin-bottom: 34px;
-  }
-  .panel :global(.c-mail:hover) { color: #fb4b57; }
-  .panel :global(.c-row) { display: flex; gap: 30px; }
-  .panel :global(.c-row a) {
-    font-size: 0.8rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    opacity: 0.6;
-  }
-  .panel :global(.c-row a:hover) { opacity: 1; }
-
   /* ── Mobile ── */
   @media (max-width: 880px) {
     .bento {
@@ -608,11 +524,204 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     .t-clock   { grid-column: 1; grid-row: auto; }
     .t-noise   { grid-column: 2; grid-row: auto; }
     .t-xp      { grid-column: 1 / 3; grid-row: auto; }
-    .t-stack   { grid-column: 1; grid-row: auto; }
+    .t-stack   { grid-column: 1 / 3; grid-row: auto; }
     .t-contact { grid-column: 1 / 3; grid-row: auto / span 2; }
     .t-proj    { grid-column: 1 / 3; grid-row: auto; }
-    .t-stack   { grid-column: 1 / 3; }
   }
+</style>
+
+<!-- Popup styles are global: popups are created dynamically in JS -->
+<style is:global>
+  #pop-layer { position: fixed; inset: 0; z-index: 2000; pointer-events: none; }
+
+  .pop {
+    position: fixed;
+    width: min(600px, calc(100vw - 36px));
+    max-height: min(74vh, 660px);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    pointer-events: auto;
+    will-change: transform;
+    box-shadow:
+      0 24px 80px rgba(0, 0, 0, 0.55),
+      0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .pop.on-black {
+    background: #101010;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .pop.on-white {
+    background: #ffffff;
+    color: #0a0a0a;
+    border: 1px solid rgba(10, 10, 10, 0.08);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  .pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px 13px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+  }
+
+  .pop.dragging .pop-head { cursor: grabbing; }
+
+  .pop-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .pop-tag .d { width: 7px; height: 7px; border-radius: 2px; }
+
+  .pop-x {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    background: none;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.2s, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: inherit;
+  }
+
+  .pop-x:hover { opacity: 1; transform: rotate(90deg); }
+
+  .pop-content {
+    overflow-y: auto;
+    padding: 28px 30px 36px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  /* ── Popup typography ── */
+  .pop .p-title { font-size: clamp(1.7rem, 3.4vw, 2.5rem); margin-bottom: 22px; }
+  .pop .p-title em { font-weight: 400; }
+  .pop .p-serif { font-family: 'Instrument Serif', Georgia, serif; }
+
+  .pop .p-copy {
+    font-size: 0.94rem;
+    line-height: 1.8;
+    font-weight: 300;
+    opacity: 0.75;
+    margin-bottom: 14px;
+  }
+
+  .pop .p-meta { margin-top: 22px; font-size: 0.82rem; opacity: 0.6; line-height: 1.85; font-weight: 300; }
+
+  .pop .p-rows { border-top: 1px solid rgba(128, 128, 128, 0.3); }
+
+  .pop .p-row {
+    display: grid;
+    grid-template-columns: 92px 1fr 14px;
+    gap: 18px;
+    align-items: baseline;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+  }
+
+  .pop .p-row-period {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+
+  .pop .p-row-name { font-size: 1.12rem; font-weight: 400; margin-bottom: 4px; }
+  .pop .p-row-sub  { font-size: 0.8rem; font-weight: 300; opacity: 0.65; margin-bottom: 6px; line-height: 1.6; }
+  .pop .p-row-tags { font-family: 'Space Mono', monospace; font-size: 0.58rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.4; }
+
+  .pop .p-groups { display: flex; flex-direction: column; gap: 24px; }
+  .pop .p-group-name { display: flex; align-items: center; gap: 10px; font-size: 1.08rem; font-weight: 400; margin-bottom: 8px; }
+  .pop .p-group-items { font-size: 0.84rem; line-height: 1.95; font-weight: 300; opacity: 0.65; }
+
+  .pop .d { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+  .pop .d.red    { background: #fb4b57; }
+  .pop .d.yellow { background: #ffd534; }
+  .pop .d.green  { background: #59e05f; }
+  .pop .d.blue   { background: #2bc6ff; }
+
+  /* Music popup */
+  .pop .m-now { display: flex; gap: 16px; align-items: center; }
+  .pop .m-art { width: 74px; height: 74px; border-radius: 6px; overflow: hidden; background: rgba(128,128,128,0.2); flex-shrink: 0; }
+  .pop .m-art img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .pop .m-art img.on { display: block; }
+  .pop .m-title { font-size: 1.25rem; margin-bottom: 3px; }
+  .pop .m-artist { font-size: 0.8rem; opacity: 0.6; margin-bottom: 9px; }
+  .pop .m-row { display: flex; align-items: center; gap: 12px; }
+  .pop .m-play {
+    padding: 6px 16px;
+    border: 1px solid currentColor;
+    background: none;
+    color: inherit;
+    border-radius: 100px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, color 0.2s;
+  }
+  .pop.on-black .m-play:hover { background: #fff; color: #0a0a0a; }
+  .pop .m-ago { font-size: 0.66rem; opacity: 0.45; }
+  .pop .m-recent { list-style: none; margin: 22px 0 0; border-top: 1px solid rgba(128,128,128,0.3); padding: 0; }
+  .pop .m-recent li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(128,128,128,0.18);
+    cursor: pointer;
+    font-size: 0.84rem;
+  }
+  .pop .m-recent li:hover { opacity: 0.7; }
+  .pop .m-recent .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pop .m-recent .a { font-size: 0.68rem; opacity: 0.45; white-space: nowrap; }
+  .pop .m-note { margin-top: 18px; font-size: 0.72rem; opacity: 0.5; }
+
+  /* Contact popup */
+  .pop .c-mail {
+    display: inline-block;
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 5px;
+    margin-bottom: 26px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .pop .c-mail:hover { color: #fb4b57; }
+  .pop .c-row { display: flex; gap: 26px; }
+  .pop .c-row a {
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    color: inherit;
+    text-decoration: none;
+  }
+  .pop .c-row a:hover { opacity: 1; }
 </style>
 
 <script>
@@ -790,98 +899,142 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
     setInterval(update, 5000);
   }
 
-  /* ════ Panel open/close with pixel dissolve ════ */
-  const panel = document.getElementById("panel")!;
-  const panelFx = document.getElementById("panel-fx") as HTMLCanvasElement;
-  const panelBody = document.getElementById("panel-body")!;
-  const fxCtx = panelFx.getContext("2d")!;
+  /* ════ Popup manager — floating cards, many at once, draggable ════ */
+  const popLayer = document.getElementById("pop-layer")!;
+  let zTop = 2100;
+  let cascade = 0;
+  const openPops = new Map<string, HTMLElement>();
 
-  // white panels for tiles that are white, black otherwise
-  const PANEL_BG: Record<string, string> = {
-    about: "#ffffff", contact: "#ffffff",
-    xp: "#0a0a0a", projects: "#0a0a0a", stack: "#0a0a0a", music: "#0a0a0a",
+  const POP_META: Record<string, { bg: "white" | "black"; dot: string }> = {
+    about:    { bg: "white", dot: "red" },
+    contact:  { bg: "white", dot: "yellow" },
+    xp:       { bg: "black", dot: "green" },
+    projects: { bg: "black", dot: "blue" },
+    stack:    { bg: "black", dot: "yellow" },
+    music:    { bg: "black", dot: "red" },
   };
 
-  let fxRaf = 0;
+  const SPRING_IN = "cubic-bezier(0.22, 1.36, 0.36, 1)";
+  const EASE_OUT = "cubic-bezier(0.55, 0, 0.55, 0.2)";
 
-  function dissolve(color: string, reverse: boolean, done?: () => void) {
-    cancelAnimationFrame(fxRaf);
-    const W = (panelFx.width = panelFx.offsetWidth);
-    const H = (panelFx.height = panelFx.offsetHeight);
-    const cell = Math.max(18, Math.round(W / 52));
-    const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-
-    interface FxCell { th: number; accent: string | null }
-    const cells: FxCell[] = [];
-    for (let i = 0; i < cols * rows; i++)
-      cells.push({
-        th: Math.random() * 0.85,
-        accent: Math.random() < 0.012 ? ACCENTS[Math.floor(Math.random() * ACCENTS.length)] : null,
-      });
-
-    const DURATION = 520;
-    const start = performance.now();
-
-    function frame(now: number) {
-      let p = Math.min(1, (now - start) / DURATION);
-      if (reverse) p = 1 - p;
-      fxCtx.clearRect(0, 0, W, H);
-      for (let r = 0; r < rows; r++)
-        for (let c = 0; c < cols; c++) {
-          const cellData = cells[r * cols + c];
-          if (p >= cellData.th) {
-            const isEdge = cellData.accent && Math.abs(p - cellData.th) < 0.14;
-            fxCtx.fillStyle = isEdge ? cellData.accent! : color;
-            fxCtx.fillRect(c * cell, r * cell, cell + 0.5, cell + 0.5);
-          }
-        }
-      if ((now - start) < DURATION) {
-        fxRaf = requestAnimationFrame(frame);
-      } else {
-        // settle: fully solid (open) or fully clear (close)
-        fxCtx.clearRect(0, 0, W, H);
-        if (!reverse) { fxCtx.fillStyle = color; fxCtx.fillRect(0, 0, W, H); }
-        done?.();
-      }
-    }
-    fxRaf = requestAnimationFrame(frame);
+  function bringToFront(pop: HTMLElement) {
+    pop.style.zIndex = String(++zTop);
   }
 
-  let openPanel: string | null = null;
+  function openPop(name: string, fromTile: HTMLElement) {
+    const existing = openPops.get(name);
+    if (existing) {
+      bringToFront(existing);
+      // little attention nudge
+      existing.animate(
+        [{ transform: "scale(1)" }, { transform: "scale(1.025)" }, { transform: "scale(1)" }],
+        { duration: 320, easing: "ease-out" }
+      );
+      return;
+    }
 
-  function open(name: string) {
     const src = document.getElementById(`src-${name}`);
     if (!src) return;
-    openPanel = name;
-    const bg = PANEL_BG[name] ?? "#0a0a0a";
-    panelBody.innerHTML = src.innerHTML;
-    panel.hidden = false;
-    panel.classList.remove("on-white", "on-black");
-    panel.classList.add(bg === "#ffffff" ? "on-white" : "on-black");
-    document.body.style.overflow = "hidden";
-    dissolve(bg, false, () => panel.classList.add("show"));
-    if (name === "music") bindMusicPanel();
+    const meta = POP_META[name] ?? { bg: "black", dot: "red" };
+
+    const pop = document.createElement("div");
+    pop.className = `pop on-${meta.bg}`;
+    pop.innerHTML =
+      `<div class="pop-head">` +
+      `<span class="pop-tag"><i class="d ${meta.dot}"></i>${name === "xp" ? "experience" : name}</span>` +
+      `<button class="pop-x" aria-label="Close">×</button>` +
+      `</div>` +
+      `<div class="pop-content">${src.innerHTML}</div>`;
+    popLayer.appendChild(pop);
+    openPops.set(name, pop);
+    bringToFront(pop);
+
+    // Cascade position around center, clamped to viewport
+    const W = window.innerWidth, H = window.innerHeight;
+    const pw = Math.min(600, W - 36);
+    const ph = Math.min(pop.offsetHeight, Math.min(H * 0.74, 660));
+    const step = (cascade++ % 5) * 32;
+    const x = Math.max(18, Math.min(W - pw - 18, (W - pw) / 2 + step - 64));
+    const y = Math.max(16, Math.min(H - ph - 16, (H - ph) / 2 + step - 48));
+    pop.style.left = `${x}px`;
+    pop.style.top = `${y}px`;
+
+    // Spring out of the clicked tile (FLIP)
+    const t = fromTile.getBoundingClientRect();
+    const p = pop.getBoundingClientRect();
+    const dx = t.left + t.width / 2 - (p.left + p.width / 2);
+    const dy = t.top + t.height / 2 - (p.top + p.height / 2);
+    const sx = Math.max(0.05, t.width / p.width);
+    const sy = Math.max(0.05, t.height / p.height);
+
+    pop.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.3 },
+        { transform: "translate(0, 0) scale(1, 1)", opacity: 1 },
+      ],
+      { duration: 620, easing: SPRING_IN, fill: "both" }
+    );
+
+    pop.querySelector<HTMLElement>(".pop-x")!.addEventListener("click", () => closePop(name));
+    pop.addEventListener("pointerdown", () => bringToFront(pop));
+    makeDraggable(pop);
+
+    if (name === "music") bindMusicPop(pop);
   }
 
-  function close() {
-    if (!openPanel) return;
-    const bg = PANEL_BG[openPanel] ?? "#0a0a0a";
-    panel.classList.remove("show");
-    stopYt();
-    setTimeout(() => {
-      dissolve(bg, true, () => {
-        panel.hidden = true;
-        document.body.style.overflow = "";
-        openPanel = null;
-      });
-    }, 120);
+  function closePop(name: string) {
+    const pop = openPops.get(name);
+    if (!pop) return;
+    openPops.delete(name);
+    if (name === "music") stopYt(pop);
+    const anim = pop.animate(
+      [
+        { transform: "scale(1)", opacity: 1 },
+        { transform: "scale(0.86) translateY(14px)", opacity: 0 },
+      ],
+      { duration: 240, easing: EASE_OUT, fill: "both" }
+    );
+    anim.onfinish = () => pop.remove();
+  }
+
+  function makeDraggable(pop: HTMLElement) {
+    const head = pop.querySelector<HTMLElement>(".pop-head")!;
+    head.addEventListener("pointerdown", (e) => {
+      if ((e.target as HTMLElement).closest(".pop-x")) return;
+      e.preventDefault();
+      head.setPointerCapture(e.pointerId);
+      pop.classList.add("dragging");
+      const startX = e.clientX, startY = e.clientY;
+      const baseLeft = parseFloat(pop.style.left), baseTop = parseFloat(pop.style.top);
+
+      const move = (ev: PointerEvent) => {
+        pop.style.left = `${baseLeft + ev.clientX - startX}px`;
+        pop.style.top = `${baseTop + ev.clientY - startY}px`;
+      };
+      const up = () => {
+        head.removeEventListener("pointermove", move);
+        head.removeEventListener("pointerup", up);
+        pop.classList.remove("dragging");
+      };
+      head.addEventListener("pointermove", move);
+      head.addEventListener("pointerup", up);
+    });
   }
 
   document.querySelectorAll<HTMLElement>("[data-panel]").forEach((el) => {
-    el.addEventListener("click", () => open(el.dataset.panel!));
+    el.addEventListener("click", () => openPop(el.dataset.panel!, el));
   });
-  document.getElementById("panel-close")!.addEventListener("click", close);
-  window.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
+  // Esc closes the topmost popup
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || openPops.size === 0) return;
+    let topName = "", topZ = -1;
+    openPops.forEach((pop, name) => {
+      const z = parseInt(pop.style.zIndex || "0");
+      if (z > topZ) { topZ = z; topName = name; }
+    });
+    if (topName) closePop(topName);
+  });
 
   /* ════ Music — Last.fm via Railway API ════ */
   const API_BASE = (import.meta.env.PUBLIC_MUSIC_API_URL as string | undefined) ?? "";
@@ -893,36 +1046,34 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
 
   const tileTrack = document.getElementById("tile-track");
 
-  function stopYt() {
+  function stopYt(pop: HTMLElement) {
     playing = false;
-    const yt = document.getElementById("m-yt") as HTMLIFrameElement | null;
-    const wrap = document.getElementById("m-yt-wrap");
-    const btn = document.getElementById("m-play");
+    const yt = pop.querySelector<HTMLIFrameElement>(".m-yt");
+    const wrap = pop.querySelector<HTMLElement>(".m-yt-wrap");
+    const btn = pop.querySelector<HTMLElement>(".m-play");
     if (yt) yt.src = "";
     if (wrap) wrap.style.display = "none";
     if (btn) btn.textContent = "▶ Play";
   }
 
-  function showTrack(t: Track) {
-    const titleEl = panelBody.querySelector<HTMLElement>("#m-title");
-    const artistEl = panelBody.querySelector<HTMLElement>("#m-artist");
-    const artEl = panelBody.querySelector<HTMLImageElement>("#m-art");
-    const agoEl = panelBody.querySelector<HTMLElement>("#m-ago");
+  function showTrack(pop: HTMLElement, t: Track) {
+    const titleEl = pop.querySelector<HTMLElement>(".m-title");
     if (!titleEl) return;
     titleEl.textContent = t.title;
-    artistEl!.textContent = t.artist;
-    agoEl!.textContent = t.nowPlaying ? "live now" : (t.ago ?? "");
+    pop.querySelector<HTMLElement>(".m-artist")!.textContent = t.artist;
+    pop.querySelector<HTMLElement>(".m-ago")!.textContent = t.nowPlaying ? "live now" : (t.ago ?? "");
+    const artEl = pop.querySelector<HTMLImageElement>(".m-art-img");
     if (artEl) {
       artEl.classList.remove("on");
       if (t.art) { artEl.src = t.art; artEl.onload = () => artEl.classList.add("on"); }
     }
-    stopYt();
+    stopYt(pop);
   }
 
-  function bindMusicPanel() {
+  function bindMusicPop(pop: HTMLElement) {
     if (tracks.length > 0) {
-      showTrack(tracks[currentTrack]);
-      const list = panelBody.querySelector<HTMLElement>("#m-recent");
+      showTrack(pop, tracks[currentTrack]);
+      const list = pop.querySelector<HTMLElement>(".m-recent");
       if (list) {
         list.innerHTML = "";
         tracks.slice(1, 7).forEach((t, i) => {
@@ -930,22 +1081,22 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
           const a = document.createElement("span"); a.className = "t p-serif"; a.textContent = t.title;
           const b = document.createElement("span"); b.className = "a"; b.textContent = t.artist;
           li.append(a, b);
-          li.addEventListener("click", () => { currentTrack = i + 1; showTrack(t); });
+          li.addEventListener("click", () => { currentTrack = i + 1; showTrack(pop, t); });
           list.appendChild(li);
         });
       }
     } else {
-      const note = panelBody.querySelector<HTMLElement>("#m-note");
+      const note = pop.querySelector<HTMLElement>(".m-note");
       if (note) note.hidden = false;
     }
 
-    panelBody.querySelector<HTMLElement>("#m-play")?.addEventListener("click", () => {
-      const btn = panelBody.querySelector<HTMLElement>("#m-play")!;
-      if (playing) { stopYt(); return; }
+    pop.querySelector<HTMLElement>(".m-play")?.addEventListener("click", () => {
+      const btn = pop.querySelector<HTMLElement>(".m-play")!;
+      if (playing) { stopYt(pop); return; }
       const t = tracks[currentTrack];
       if (!t) return;
-      const yt = panelBody.querySelector<HTMLIFrameElement>("#m-yt")!;
-      const wrap = panelBody.querySelector<HTMLElement>("#m-yt-wrap")!;
+      const yt = pop.querySelector<HTMLIFrameElement>(".m-yt")!;
+      const wrap = pop.querySelector<HTMLElement>(".m-yt-wrap")!;
       yt.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(`${t.artist} ${t.title}`)}&autoplay=1`;
       wrap.style.display = "block";
       playing = true;
@@ -966,7 +1117,8 @@ const projectTicker = content.projects.map((p) => p.title).join("  ·  ");
         tracks = data;
         currentTrack = 0;
         if (tileTrack) tileTrack.textContent = `${data[0].title} — ${data[0].artist}`;
-        if (openPanel === "music") bindMusicPanel();
+        const musicPop = openPops.get("music");
+        if (musicPop) bindMusicPop(musicPop);
       }
     } catch {
       if (tileTrack) tileTrack.textContent = "nothing playing yet";
