@@ -105,10 +105,12 @@ async function fetchLastFm(limit = 10): Promise<TrackResult[]> {
   if (!res.ok) throw new Error(`Last.fm HTTP ${res.status}`);
 
   const data = await res.json() as {
-    recenttracks: { track: LastFmTrack[] };
+    recenttracks: { track: LastFmTrack[] | LastFmTrack };
   };
 
-  const tracks = data.recenttracks?.track ?? [];
+  // Last.fm returns a bare object (not an array) when there's one track
+  const raw = data.recenttracks?.track ?? [];
+  const tracks = Array.isArray(raw) ? raw : [raw];
   return tracks.map((t): TrackResult => ({
     title: t.name,
     artist: t.artist["#text"],
