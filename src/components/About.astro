@@ -1,0 +1,210 @@
+---
+import { content } from "../content";
+---
+
+<!-- ─── ABOUT + WORK ──────────────────────────────────────────────────────────── -->
+<section id="about" class="about-section">
+  <div class="section-wrap">
+
+    <!-- About -->
+    <div class="about-header reveal">
+      <p class="px-label" style="margin-bottom:12px;">// WHO AM I</p>
+      <h2 class="section-title">Building things that matter,<br/>quietly.</h2>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-bio reveal">
+        <p class="bio-text">{content.about}</p>
+        <p class="bio-text" style="margin-top:16px;">
+          When I'm not building clinical pipelines or wrangling FHIR specs,
+          I'm probably deep in a game, making music, or prototyping something
+          visual that I'll never ship. I believe great software has personality.
+        </p>
+      </div>
+
+      <div class="about-meta reveal">
+        <div class="meta-card">
+          <p class="px-label" style="margin-bottom:8px;">EDUCATION</p>
+          {content.education.map(e => (
+            <div class="meta-item">
+              <span class="meta-degree">{e.degree}</span>
+              <span class="meta-school">{e.school} · {e.year}</span>
+              <span class="meta-gpa">GPA {e.gpa}</span>
+            </div>
+          ))}
+        </div>
+        <div class="meta-card" style="margin-top:10px;">
+          <p class="px-label" style="margin-bottom:8px;">CERTS</p>
+          {content.certifications.map(c => (
+            <span class="cert-badge">✓ {c}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Work timeline -->
+    <div class="work-header reveal" style="margin-top:80px;">
+      <p class="px-label" style="margin-bottom:12px;">// EXPERIENCE</p>
+      <h2 class="section-title">Where I've been.</h2>
+    </div>
+
+    <div class="work-grid">
+      {content.experience.map((job, i) => (
+        <div class="work-card reveal" style={`animation-delay:${i * 0.07}s`}>
+          <div class="work-period">{job.period}</div>
+          <div class="work-main">
+            <h3 class="work-company">{job.company}</h3>
+            <p class="work-role">{job.role} · {job.location}</p>
+            <div class="work-tags">
+              {job.tags.map(t => <span class="chip">{t}</span>)}
+            </div>
+          </div>
+          <div class="work-index">{String(i + 1).padStart(2, '0')}</div>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .about-section {
+    padding: 100px 0;
+  }
+
+  .about-header {
+    margin-bottom: 48px;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: #d8e8ff;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .bio-text {
+    font-size: 1rem;
+    color: #4a6080;
+    line-height: 1.82;
+    font-weight: 300;
+    max-width: 520px;
+  }
+
+  /* Meta cards */
+  .meta-card {
+    background: rgba(10, 12, 30, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    padding: 18px 20px;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  .meta-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .meta-degree { font-size: 0.85rem; color: #d8e8ff; font-weight: 500; }
+  .meta-school { font-size: 0.76rem; color: #3d5478; }
+  .meta-gpa    { font-size: 0.72rem; color: rgba(34, 255, 136, 0.7); }
+
+  .cert-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: rgba(34, 255, 136, 0.05);
+    border: 1px solid rgba(34, 255, 136, 0.16);
+    border-radius: 2px;
+    font-size: 0.72rem;
+    color: rgba(34, 255, 136, 0.8);
+    margin-right: 8px;
+    margin-bottom: 6px;
+    display: inline-flex;
+  }
+
+  /* Work grid */
+  .work-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 32px;
+  }
+
+  .work-card {
+    display: grid;
+    grid-template-columns: 100px 1fr 40px;
+    gap: 20px;
+    align-items: start;
+    padding: 20px 22px;
+    background: rgba(8, 10, 22, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 3px;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+
+  .work-card:hover {
+    background: rgba(12, 16, 32, 0.9);
+    border-color: rgba(29, 144, 255, 0.12);
+    transform: translateX(4px);
+  }
+
+  .work-period {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.38rem;
+    color: #2a3d5c;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    padding-top: 4px;
+  }
+
+  .work-company {
+    font-size: 1.05rem;
+    color: #d8e8ff;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .work-role {
+    font-size: 0.78rem;
+    color: #3d5478;
+    margin-bottom: 12px;
+    font-weight: 300;
+  }
+
+  .work-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .work-index {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.4rem;
+    color: rgba(255, 255, 255, 0.05);
+    text-align: right;
+    padding-top: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .work-card  { grid-template-columns: 80px 1fr; }
+    .work-index { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .about-section { padding: 72px 0; }
+    .work-card { grid-template-columns: 1fr; gap: 10px; }
+    .work-period { padding-top: 0; }
+  }
+</style>

@@ -1,0 +1,23 @@
+{
+  "name": "srineet-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "biome check src/",
+    "format": "biome format src/ --write"
+  },
+  "dependencies": {
+    "astro": "^5.7.0",
+    "motion": "^11.15.0",
+    "tailwindcss": "^4.1.0",
+    "@tailwindcss/vite": "^4.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "typescript": "^5.8.0"
+  }
+}

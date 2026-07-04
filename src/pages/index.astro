@@ -1,0 +1,56 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Projects from "../components/Projects.astro";
+import Skills from "../components/Skills.astro";
+import Contact from "../components/Contact.astro";
+import PixelDissolver from "../components/PixelDissolver.astro";
+import MusicWidget from "../components/MusicWidget.astro";
+---
+
+<Layout>
+  <Nav />
+  <MusicWidget />
+
+  <main>
+    <Hero />
+
+    <PixelDissolver id="pd1" />
+
+    <About />
+
+    <PixelDissolver id="pd2" />
+
+    <Projects />
+
+    <Skills />
+
+    <Contact />
+  </main>
+</Layout>
+
+<!-- ── Scroll reveal (Motion) ── -->
+<script>
+  import { animate, inView } from "motion";
+
+  const ease = [0.16, 1, 0.3, 1] as [number, number, number, number];
+
+  document.querySelectorAll<HTMLElement>(".reveal").forEach((el) => {
+    el.style.opacity = "0";
+    el.style.transform = "translateY(28px)";
+
+    inView(
+      el,
+      ({ target }) => {
+        animate(
+          target as HTMLElement,
+          { opacity: [0, 1], y: [28, 0] },
+          { duration: 0.65, easing: ease }
+        );
+      },
+      { amount: 0.1 }
+    );
+  });
+</script>

@@ -1,0 +1,151 @@
+---
+interface Props {
+  id?: string;
+}
+const { id = 'pd' } = Astro.props;
+---
+
+<!--
+  Pixel Dissolve Transition
+  - 150vh tall section so user "scrolls through" it
+  - Canvas is sticky at 100vh, driven by scroll progress
+  - Progress 0→0.5: pixels build from bottom (jagged terrain silhouette)
+  - Progress 0.5→1: pixels clear from top (terrain recedes)
+-->
+<section class="pd-section" data-pd-id={id}>
+  <div class="pd-sticky">
+    <canvas class="pd-canvas"></canvas>
+  </div>
+</section>
+
+<style>
+  .pd-section {
+    height: 150vh;
+    position: relative;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .pd-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .pd-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  const CELL = 9;
+  const ACCENTS = ['#1d90ff', '#00d8ff', '#ffd166', '#22ff88', '#a855f7'];
+  const ACCENT_CHANCE = 0.045;
+
+  function ease(t: number): number {
+    return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+  }
+
+  function initPixelDissolver(section: HTMLElement) {
+    const canvas = section.querySelector<HTMLCanvasElement>('.pd-canvas')!;
+    const ctx = canvas.getContext('2d')!;
+
+    let W = 0, H = 0, cols = 0, rows = 0;
+    let columnHeights: number[] = [];
+    let pixelColors: string[][] = [];
+    let raf = 0;
+    let lastProgress = -1;
+
+    function resize() {
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+      cols = Math.ceil(W / CELL);
+      rows = Math.ceil(H / CELL);
+      build();
+    }
+
+    function build() {
+      // Generate organic terrain silhouette per column (sine waves + noise)
+      columnHeights = Array.from({ length: cols }, (_, i) => {
+        const t = i / Math.max(cols - 1, 1);
+        const base = 0.60;
+        const h =
+          base +
+          Math.sin(t * Math.PI * 2.8) * 0.18 +
+          Math.sin(t * Math.PI * 7.3 + 1.1) * 0.10 +
+          (Math.random() - 0.5) * 0.14;
+        return Math.max(4, Math.min(rows, Math.round(Math.max(0.25, Math.min(0.92, h)) * rows)));
+      });
+
+      // Pre-bake pixel colors so they're stable across frames
+      pixelColors = Array.from({ length: rows }, () =>
+        Array.from({ length: cols }, () => {
+          const r = Math.random();
+          if (r < ACCENT_CHANCE) return ACCENTS[Math.floor(Math.random() * ACCENTS.length)];
+          // Checkerboard pattern — very dark blues
+          return Math.random() > 0.5 ? '#0b0b1c' : '#080816';
+        })
+      );
+    }
+
+    function drawFill(p: number) {
+      // p: 0→1, pixels grow from bottom up
+      ctx.clearRect(0, 0, W, H);
+      for (let col = 0; col < cols; col++) {
+        const maxH = columnHeights[col];
+        const fillH = Math.round(maxH * ease(p));
+        const startRow = rows - fillH;
+        for (let row = startRow; row < rows; row++) {
+          ctx.fillStyle = pixelColors[row][col];
+          ctx.fillRect(col * CELL, row * CELL, CELL - 1, CELL - 1);
+        }
+      }
+    }
+
+    function drawClear(p: number) {
+      // p: 0→1, pixels clear from top down (keeping the bottom stable)
+      ctx.clearRect(0, 0, W, H);
+      for (let col = 0; col < cols; col++) {
+        const maxH = columnHeights[col];
+        const clearH = Math.round(maxH * ease(p));
+        const startRow = rows - maxH + clearH;
+        for (let row = startRow; row < rows; row++) {
+          ctx.fillStyle = pixelColors[row][col];
+          ctx.fillRect(col * CELL, row * CELL, CELL - 1, CELL - 1);
+        }
+      }
+    }
+
+    function draw(progress: number) {
+      if (progress <= 0.5) {
+        drawFill(progress / 0.5);
+      } else {
+        drawClear((progress - 0.5) / 0.5);
+      }
+    }
+
+    function tick() {
+      const rect = section.getBoundingClientRect();
+      const scrolled = -rect.top;
+      const maxScroll = Math.max(1, rect.height - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, scrolled / maxScroll));
+
+      if (Math.abs(progress - lastProgress) > 0.001) {
+        draw(progress);
+        lastProgress = progress;
+      }
+
+      raf = requestAnimationFrame(tick);
+    }
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    tick();
+  }
+
+  document.querySelectorAll<HTMLElement>('.pd-section').forEach(initPixelDissolver);
+</script>

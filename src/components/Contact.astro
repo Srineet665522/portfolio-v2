@@ -1,0 +1,154 @@
+---
+import { content } from "../content";
+---
+
+<!-- ─── CONTACT ───────────────────────────────────────────────────────────────── -->
+<section id="contact" class="contact-section">
+  <div class="section-wrap">
+
+    <div class="contact-inner reveal">
+      <p class="px-label" style="margin-bottom:14px;">// LET'S TALK</p>
+      <h2 class="contact-title">Say hello.</h2>
+      <p class="contact-sub">
+        Open to roles, collabs, or just a good conversation about data, design, or games.
+      </p>
+
+      <a href={`mailto:${content.email}`} class="contact-email">
+        <span class="email-at">@</span>
+        {content.email}
+      </a>
+
+      <div class="contact-links">
+        <a href={content.linkedin} target="_blank" rel="noopener" class="contact-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+          </svg>
+          LinkedIn
+        </a>
+        <a href={content.resume} download class="contact-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          Resume
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="section-wrap footer-inner">
+    <span class="footer-name">SRINEET_SRIGIRI · 2026</span>
+    <span class="footer-loc">{content.location}</span>
+  </div>
+</footer>
+
+<style>
+  .contact-section {
+    padding: 120px 0 80px;
+  }
+
+  .contact-inner {
+    max-width: 560px;
+  }
+
+  .contact-title {
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #d8e8ff;
+    margin-bottom: 20px;
+  }
+
+  .contact-sub {
+    font-size: 1rem;
+    color: #3d5478;
+    line-height: 1.75;
+    font-weight: 300;
+    max-width: 400px;
+    margin-bottom: 40px;
+  }
+
+  .contact-email {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: #d8e8ff;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 6px;
+    margin-bottom: 32px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .contact-email:hover {
+    color: #00d8ff;
+    border-color: rgba(0, 216, 255, 0.4);
+  }
+
+  .email-at {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    color: #00d8ff;
+    opacity: 0.7;
+  }
+
+  .contact-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(216, 232, 255, 0.6);
+    transition: all 0.18s;
+  }
+
+  .contact-link:hover {
+    color: #d8e8ff;
+    border-color: rgba(29, 144, 255, 0.3);
+    background: rgba(29, 144, 255, 0.04);
+    transform: translateY(-2px);
+  }
+
+  /* Footer */
+  .site-footer {
+    padding: 28px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.38rem;
+    color: #1e2e44;
+    letter-spacing: 0.08em;
+  }
+
+  .footer-loc {
+    font-size: 0.75rem;
+    color: #1e2e44;
+  }
+
+  @media (max-width: 640px) {
+    .contact-section { padding: 80px 0 60px; }
+    .footer-inner { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>

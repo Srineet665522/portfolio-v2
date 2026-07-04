@@ -1,0 +1,153 @@
+import { serve } from "@hono/node-server";
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { logger } from "hono/logger";
+import Redis from "ioredis";
+
+const app = new Hono();
+
+// CORS — allow your Vercel domain
+app.use("*", cors({
+  origin: [
+    "http://localhost:4321",
+    "https://portfolio-v2.vercel.app",
+    // Add your actual Vercel domain here
+    ...(process.env.ALLOWED_ORIGINS?.split(",") ?? []),
+  ],
+  credentials: true,
+}));
+
+app.use("*", logger());
+
+// ── Redis (optional — falls back to in-memory cache) ──
+let redis: Redis | null = null;
+const memCache = new Map<string, { data: unknown; exp: number }>();
+
+if (process.env.REDIS_URL) {
+  redis = new Redis(process.env.REDIS_URL);
+  redis.on("error", (e) => console.warn("Redis error:", e.message));
+}
+
+async function cacheGet<T>(key: string): Promise<T | null> {
+  if (redis) {
+    const v = await redis.get(key);
+    return v ? (JSON.parse(v) as T) : null;
+  }
+  const entry = memCache.get(key);
+  if (entry && entry.exp > Date.now()) return entry.data as T;
+  return null;
+}
+
+async function cacheSet(key: string, data: unknown, ttlSec: number) {
+  if (redis) {
+    await redis.setex(key, ttlSec, JSON.stringify(data));
+  } else {
+    memCache.set(key, { data, exp: Date.now() + ttlSec * 1000 });
+  }
+}
+
+// ── Last.fm helpers ──
+const LASTFM_KEY = process.env.LASTFM_API_KEY ?? "";
+const LASTFM_USER = process.env.LASTFM_USERNAME ?? "";
+const LASTFM_BASE = "https://ws.audioscrobbler.com/2.0/";
+
+interface LastFmTrack {
+  name: string;
+  artist: { "#text": string };
+  album: { "#text": string };
+  image: { "#text": string; size: string }[];
+  date?: { uts: string; "#text": string };
+  "@attr"?: { nowplaying?: string };
+}
+
+interface TrackResult {
+  title: string;
+  artist: string;
+  album: string;
+  art: string;
+  ago: string;
+  nowPlaying: boolean;
+}
+
+function timeAgo(uts: string | undefined): string {
+  if (!uts) return "now";
+  const diff = Math.floor((Date.now() - parseInt(uts) * 1000) / 1000);
+  if (diff < 60) return "just now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  return `${Math.floor(diff / 86400)}d ago`;
+}
+
+async function fetchLastFm(limit = 10): Promise<TrackResult[]> {
+  if (!LASTFM_KEY || !LASTFM_USER) {
+    throw new Error("Last.fm credentials not configured");
+  }
+
+  const url = new URL(LASTFM_BASE);
+  url.searchParams.set("method", "user.getrecenttracks");
+  url.searchParams.set("user", LASTFM_USER);
+  url.searchParams.set("api_key", LASTFM_KEY);
+  url.searchParams.set("format", "json");
+  url.searchParams.set("limit", String(limit));
+
+  const res = await fetch(url.toString(), { signal: AbortSignal.timeout(6000) });
+  if (!res.ok) throw new Error(`Last.fm HTTP ${res.status}`);
+
+  const data = await res.json() as {
+    recenttracks: { track: LastFmTrack[] };
+  };
+
+  const tracks = data.recenttracks?.track ?? [];
+  return tracks.map((t): TrackResult => ({
+    title: t.name,
+    artist: t.artist["#text"],
+    album: t.album["#text"],
+    art: t.image.find(i => i.size === "extralarge")?.["#text"] ??
+         t.image.find(i => i.size === "large")?.["#text"] ?? "",
+    ago: timeAgo(t.date?.uts),
+    nowPlaying: t["@attr"]?.nowplaying === "true",
+  }));
+}
+
+// ── Routes ──
+
+app.get("/", (c) => c.json({ status: "ok", service: "portfolio-api" }));
+app.get("/api/health", (c) => c.json({ status: "ok", ts: Date.now() }));
+
+/* Recently played — cache 3 minutes */
+app.get("/api/music/recent", async (c) => {
+  try {
+    const cached = await cacheGet<TrackResult[]>("music:recent");
+    if (cached) return c.json(cached);
+
+    const tracks = await fetchLastFm(10);
+    await cacheSet("music:recent", tracks, 180);
+    return c.json(tracks);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "unknown";
+    console.error("Recent tracks error:", msg);
+    return c.json({ error: msg }, 500);
+  }
+});
+
+/* Current track — cache 30 seconds */
+app.get("/api/music/current", async (c) => {
+  try {
+    const cached = await cacheGet<TrackResult>("music:current");
+    if (cached) return c.json(cached);
+
+    const tracks = await fetchLastFm(1);
+    const current = tracks[0] ?? null;
+    if (current) await cacheSet("music:current", current, 30);
+    return c.json(current);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "unknown";
+    return c.json({ error: msg }, 500);
+  }
+});
+
+// ── Start ──
+const port = parseInt(process.env.PORT ?? "3001");
+serve({ fetch: app.fetch, port }, (info) => {
+  console.log(`Portfolio API running on port ${info.port}`);
+});

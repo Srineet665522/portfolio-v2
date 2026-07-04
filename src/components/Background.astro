@@ -1,0 +1,245 @@
+---
+// ─── Ambient background: character rain + skill/8-bit morphing ───────────────
+// Pure canvas — no deps. Respects prefers-reduced-motion, pauses on hidden tab.
+---
+
+<canvas id="bg-canvas" aria-hidden="true"
+  style="position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%;"></canvas>
+
+<script>
+// ── Character pools ────────────────────────────────────────────────────────────
+const RAND_POOL = [
+  ...'0123456789',
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  ...'!@#$%^*<>?/|[]{}~=+-',
+  // 8-bit / block art
+  ...'▀▄█▌▐░▒▓■□●○◆◇★☆▲▼♥♦⊕⊗',
+  // Katakana (Matrix feel)
+  ...'アイウエオカキクケコサシスセタチツナニハヒフヘホ',
+];
+
+// Skill words that "resolve" inside columns
+const SKILLS = [
+  'PYTHON','AWS','SQL','HL7','FHIR','RAG','GPT-4','OMOP','LLM',
+  'REDSHIFT','LAMBDA','LANGCHAIN','PANDAS','DOCKER','HEDIS',
+  'SPARK','SNOMED','FAISS','BEDROCK','PYTORCH',
+];
+
+// Horizontal flash colours (cycle through accent palette)
+const FLASH_COLORS = ['#ffd166','#00d8ff','#22ff88','#a855f7','#1d90ff'];
+
+// ── State ──────────────────────────────────────────────────────────────────────
+const FS   = 13;   // cell size in px (= font size)
+const FONT = `${FS}px 'Press Start 2P','Courier New',monospace`;
+
+interface Col {
+  chars:       string[];
+  headY:       number;   // fractional row
+  speed:       number;   // rows/sec
+  trailLen:    number;
+  mutRate:     number;   // fraction of cells mutated per frame
+  skillWord:   string;
+  skillStart:  number;   // row where skill word begins in this column
+}
+
+interface Flash {
+  word:   string;
+  row:    number;
+  colOff: number;   // column offset so it's not always dead-center
+  alpha:  number;
+  color:  string;
+}
+
+const canvas  = document.getElementById('bg-canvas') as HTMLCanvasElement;
+const ctx     = canvas.getContext('2d')!;
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let W = 0, H = 0, numCols = 0, numRows = 0;
+let columns:  Col[]   = [];
+let flashes:  Flash[] = [];
+let nextFlash = 0;
+let lastTs    = 0;
+let animId    = 0;
+let visible   = true;
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+const rnd  = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)];
+const rndN = (n: number)     => Math.floor(Math.random() * n);
+
+function hexToRgba(hex: string, a: number) {
+  const n = parseInt(hex.replace('#',''), 16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a.toFixed(3)})`;
+}
+
+// ── Setup ──────────────────────────────────────────────────────────────────────
+function init() {
+  W       = canvas.width  = window.innerWidth;
+  H       = canvas.height = window.innerHeight;
+  numCols = Math.ceil(W / FS) + 1;
+  numRows = Math.ceil(H / FS) + 2;
+
+  columns = Array.from({ length: numCols }, () => makeCol());
+  flashes = [];
+  nextFlash = Date.now() + 1200 + Math.random() * 1500;
+}
+
+function makeCol(): Col {
+  const hasSkill = Math.random() < 0.25;
+  const word     = hasSkill ? SKILLS[rndN(SKILLS.length)] : '';
+  return {
+    chars:      Array.from({ length: numRows }, () => rnd(RAND_POOL)),
+    headY:      -(rndN(numRows)),
+    speed:      2.5 + Math.random() * 5.5,
+    trailLen:   12 + rndN(16),
+    mutRate:    0.04 + Math.random() * 0.09,
+    skillWord:  word,
+    skillStart: word ? 2 + rndN(numRows - word.length - 4) : 0,
+  };
+}
+
+// ── Skill flash ────────────────────────────────────────────────────────────────
+function spawnFlash() {
+  const word   = SKILLS[rndN(SKILLS.length)];
+  const maxOff = numCols - word.length - 2;
+  flashes.push({
+    word,
+    row:    2 + rndN(numRows - 4),
+    colOff: maxOff > 0 ? rndN(maxOff) : 0,
+    alpha:  1,
+    color:  FLASH_COLORS[rndN(FLASH_COLORS.length)],
+  });
+  nextFlash = Date.now() + 2200 + Math.random() * 3000;
+}
+
+// ── Frame ──────────────────────────────────────────────────────────────────────
+function frame(ts: number) {
+  animId = requestAnimationFrame(frame);
+  if (!visible) return;
+
+  const dt = Math.min((ts - lastTs) / 1000, 0.05);
+  lastTs   = ts;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.font      = FONT;
+  ctx.textAlign = 'center';
+
+  // ── Draw columns ─────────────────────────────────────────────────────────
+  for (let ci = 0; ci < numCols; ci++) {
+    const col = columns[ci];
+    col.headY += col.speed * dt;
+
+    // Reset column when off screen
+    if (col.headY > numRows + col.trailLen + 2) {
+      Object.assign(col, makeCol());
+      col.headY = -(2 + Math.random() * 6);
+    }
+
+    // Mutate random cells (gives the "glitchy scanning" feel)
+    const mutN = Math.ceil(numRows * col.mutRate * dt * 60);
+    for (let m = 0; m < mutN; m++) {
+      const ri = rndN(numRows);
+      // Don't overwrite skill word cells
+      const inSkill = col.skillWord &&
+        ri >= col.skillStart &&
+        ri <  col.skillStart + col.skillWord.length;
+      if (!inSkill) col.chars[ri] = rnd(RAND_POOL);
+    }
+
+    const headInt = Math.floor(col.headY);
+    const cx = ci * FS + FS * 0.5;
+
+    // Draw each visible cell in this column
+    for (let ri = Math.max(0, headInt - col.trailLen); ri <= headInt + 1 && ri < numRows; ri++) {
+      const dist = headInt - ri;
+
+      // Determine colour and opacity from distance to head
+      let rgb: string, alpha: number;
+      if      (dist < 0)   { rgb = '220,240,255'; alpha = 0.92; }  // head
+      else if (dist === 0) { rgb = '220,240,255'; alpha = 0.90; }
+      else if (dist === 1) { rgb = '0,216,255';   alpha = 0.80; }
+      else if (dist === 2) { rgb = '0,216,255';   alpha = 0.62; }
+      else if (dist <= 4)  { rgb = '29,144,255';  alpha = 0.44; }
+      else if (dist <= 7)  { rgb = '29,144,255';  alpha = 0.24; }
+      else if (dist <= 11) { rgb = '29,100,200';  alpha = 0.12; }
+      else                 { rgb = '20,70,160';   alpha = 0.05; }
+
+      // Check if this row is part of a skill word in this column
+      const inSkill = col.skillWord &&
+        ri >= col.skillStart &&
+        ri <  col.skillStart + col.skillWord.length;
+
+      if (inSkill) {
+        const skillChar = col.skillWord[ri - col.skillStart];
+        // Skill chars glow in cyan/gold depending on distance
+        const sAlpha = Math.min(1, alpha * 1.8);
+        ctx.shadowBlur  = 10;
+        ctx.shadowColor = '#00d8ff';
+        ctx.fillStyle   = `rgba(0,216,255,${sAlpha})`;
+        ctx.fillText(skillChar, cx, ri * FS + FS);
+        ctx.shadowBlur  = 0;
+      } else {
+        ctx.fillStyle = `rgba(${rgb},${alpha})`;
+        ctx.fillText(col.chars[ri], cx, ri * FS + FS);
+      }
+    }
+  }
+
+  // ── Horizontal skill flashes ─────────────────────────────────────────────
+  if (Date.now() > nextFlash) spawnFlash();
+
+  for (let fi = flashes.length - 1; fi >= 0; fi--) {
+    const f = flashes[fi];
+    f.alpha -= dt * 0.26;   // ~3.8 s to fade
+    if (f.alpha <= 0) { flashes.splice(fi, 1); continue; }
+
+    for (let ci = 0; ci < f.word.length; ci++) {
+      const x = (f.colOff + ci) * FS + FS * 0.5;
+      const y = f.row * FS + FS;
+      // Subtle per-char shimmer
+      const shimmer = 0.75 + 0.25 * Math.sin(Date.now() * 0.004 + ci * 0.8);
+      const a = f.alpha * shimmer;
+
+      ctx.shadowBlur  = 14;
+      ctx.shadowColor = f.color;
+      ctx.fillStyle   = hexToRgba(f.color, a);
+      ctx.fillText(f.word[ci], x, y);
+      ctx.shadowBlur  = 0;
+    }
+  }
+}
+
+// ── Static fallback (prefers-reduced-motion) ───────────────────────────────────
+function drawStatic() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.font      = FONT;
+  ctx.textAlign = 'center';
+  // Just show a dim grid of static chars
+  for (let ci = 0; ci < numCols; ci++) {
+    for (let ri = 0; ri < numRows; ri += 3) {
+      ctx.fillStyle = 'rgba(29,144,255,0.06)';
+      ctx.fillText(columns[ci]?.chars[ri] ?? '0', ci * FS + FS * 0.5, ri * FS + FS);
+    }
+  }
+}
+
+// ── Lifecycle ──────────────────────────────────────────────────────────────────
+document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
+
+let resizeTimer: ReturnType<typeof setTimeout>;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    cancelAnimationFrame(animId);
+    init();
+    reduced ? drawStatic() : (lastTs = 0, requestAnimationFrame(frame));
+  }, 150);
+});
+
+init();
+if (reduced) {
+  drawStatic();
+} else {
+  lastTs = 0;
+  requestAnimationFrame(frame);
+}
+</script>

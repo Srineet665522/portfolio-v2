@@ -1,0 +1,186 @@
+---
+import { content } from "../content";
+
+const colorMap: Record<string, string> = {
+  "AI / LLM":      "purple",
+  "Cloud & Data":  "",
+  "Healthcare":    "gold",
+  "Analytics & BI": "green",
+};
+---
+
+<!-- ─── SKILLS ─────────────────────────────────────────────────────────────────── -->
+<section id="skills" class="skills-section">
+  <div class="section-wrap">
+
+    <div class="reveal" style="margin-bottom:52px;">
+      <p class="px-label" style="margin-bottom:12px;">// STACK</p>
+      <h2 class="section-title">Tools I speak.</h2>
+    </div>
+
+    <div class="skills-groups">
+      {Object.entries(content.skills).map(([group, items], gi) => (
+        <div class="skill-group reveal" style={`animation-delay:${gi * 0.1}s`}>
+          <div class="group-header">
+            <span class="group-dot" style={`background:${gi===0?'#a855f7':gi===1?'#1d90ff':gi===2?'#ffd166':'#22ff88'}`}></span>
+            <h3 class="group-name">{group}</h3>
+          </div>
+          <div class="skill-pills">
+            {items.map((skill, si) => (
+              <span
+                class={`skill-pill ${colorMap[group] ?? ''}`}
+                style={`animation-delay:${gi * 0.1 + si * 0.025}s`}
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Certifications -->
+    <div class="certs reveal" style="margin-top:60px;">
+      <p class="px-label" style="margin-bottom:16px;">// CERTIFIED</p>
+      <div class="cert-row">
+        {content.certifications.map(c => (
+          <div class="cert-card">
+            <span class="cert-check">✓</span>
+            <span>{c}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .skills-section {
+    padding: 100px 0;
+  }
+
+  .skills-groups {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px 60px;
+  }
+
+  .skill-group {}
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .group-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .group-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.42rem;
+    color: #2a3d5c;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .skill-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .skill-pill {
+    padding: 6px 13px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.8rem;
+    color: rgba(216, 232, 255, 0.55);
+    font-weight: 400;
+    transition: all 0.18s;
+    cursor: default;
+    letter-spacing: 0.01em;
+  }
+
+  .skill-pill:hover {
+    background: rgba(29, 144, 255, 0.06);
+    border-color: rgba(29, 144, 255, 0.2);
+    color: #d8e8ff;
+    transform: translateY(-1px);
+  }
+
+  .skill-pill.purple {
+    border-color: rgba(168, 85, 247, 0.1);
+    color: rgba(168, 85, 247, 0.7);
+    background: rgba(168, 85, 247, 0.04);
+  }
+  .skill-pill.purple:hover {
+    background: rgba(168, 85, 247, 0.1);
+    border-color: rgba(168, 85, 247, 0.3);
+    color: rgba(168, 85, 247, 0.9);
+  }
+
+  .skill-pill.gold {
+    border-color: rgba(255, 209, 102, 0.1);
+    color: rgba(255, 209, 102, 0.65);
+    background: rgba(255, 209, 102, 0.03);
+  }
+  .skill-pill.gold:hover {
+    background: rgba(255, 209, 102, 0.08);
+    border-color: rgba(255, 209, 102, 0.25);
+    color: rgba(255, 209, 102, 0.9);
+  }
+
+  .skill-pill.green {
+    border-color: rgba(34, 255, 136, 0.1);
+    color: rgba(34, 255, 136, 0.6);
+    background: rgba(34, 255, 136, 0.03);
+  }
+  .skill-pill.green:hover {
+    background: rgba(34, 255, 136, 0.08);
+    border-color: rgba(34, 255, 136, 0.25);
+    color: rgba(34, 255, 136, 0.9);
+  }
+
+  /* Certs */
+  .cert-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .cert-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    background: rgba(34, 255, 136, 0.04);
+    border: 1px solid rgba(34, 255, 136, 0.14);
+    border-radius: 3px;
+    font-size: 0.82rem;
+    color: rgba(34, 255, 136, 0.75);
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .cert-card:hover {
+    background: rgba(34, 255, 136, 0.08);
+    border-color: rgba(34, 255, 136, 0.25);
+  }
+
+  .cert-check {
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 768px) {
+    .skills-groups { grid-template-columns: 1fr; gap: 32px; }
+    .skills-section { padding: 72px 0; }
+  }
+</style>

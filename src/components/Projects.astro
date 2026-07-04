@@ -1,0 +1,137 @@
+---
+import { content } from "../content";
+---
+
+<!-- ─── PROJECTS ──────────────────────────────────────────────────────────────── -->
+<section id="projects" class="projects-section">
+  <div class="section-wrap">
+
+    <div class="reveal" style="margin-bottom:48px;">
+      <p class="px-label" style="margin-bottom:12px;">// THINGS I MADE</p>
+      <h2 class="section-title">Selected work.</h2>
+    </div>
+
+    <div class="proj-grid">
+      {content.projects.map((p, i) => (
+        <div class="proj-card reveal" style={`animation-delay:${i * 0.06}s`}>
+          <div class="proj-num">{String(i + 1).padStart(2, '0')}</div>
+          <div class="proj-content">
+            <h3 class="proj-title">{p.title}</h3>
+            <p class="proj-desc">{p.description}</p>
+            <div class="proj-tags">
+              {p.tags.map(t => <span class="chip">{t}</span>)}
+            </div>
+            {p.link && (
+              <a href={p.link} target="_blank" rel="noopener noreferrer" class="proj-link">
+                View project ↗
+              </a>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .projects-section {
+    padding: 100px 0;
+  }
+
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .proj-card {
+    position: relative;
+    background: rgba(8, 10, 22, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    padding: 28px 28px 28px 56px;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    overflow: hidden;
+  }
+
+  .proj-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, #1d90ff, #00d8ff);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .proj-card:hover {
+    border-color: rgba(29, 144, 255, 0.2);
+    transform: translateY(-3px);
+    background: rgba(10, 14, 30, 0.9);
+  }
+
+  .proj-card:hover::before { opacity: 1; }
+
+  .proj-num {
+    position: absolute;
+    top: 24px;
+    left: 20px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.38rem;
+    color: rgba(29, 144, 255, 0.15);
+    letter-spacing: 0.06em;
+    line-height: 1;
+  }
+
+  .proj-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #d8e8ff;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .proj-desc {
+    font-size: 0.84rem;
+    color: #3d5478;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+
+  .proj-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .proj-link {
+    font-size: 0.78rem;
+    color: #1d90ff;
+    transition: color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .proj-link:hover { color: #00d8ff; }
+
+  /* Featured card: first one is wider */
+  .proj-card:first-child {
+    grid-column: 1 / -1;
+    padding: 32px 32px 32px 64px;
+  }
+
+  .proj-card:first-child .proj-title { font-size: 1.25rem; }
+
+  @media (max-width: 768px) {
+    .proj-grid { grid-template-columns: 1fr; }
+    .proj-card:first-child { grid-column: 1; }
+    .projects-section { padding: 72px 0; }
+    .proj-card { padding: 22px 22px 22px 48px; }
+  }
+</style>
