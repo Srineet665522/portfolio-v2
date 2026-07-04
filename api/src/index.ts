@@ -78,9 +78,20 @@ function timeAgo(uts: string | undefined): string {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
+// Demo tracks — served until Last.fm credentials are configured, so the
+// widget and YouTube playback work end-to-end out of the box.
+const DEMO_TRACKS: TrackResult[] = [
+  { title: "Blinding Lights", artist: "The Weeknd", album: "After Hours", art: "", ago: "just now", nowPlaying: true },
+  { title: "Believer", artist: "Imagine Dragons", album: "Evolve", art: "", ago: "14m ago", nowPlaying: false },
+  { title: "Starboy", artist: "The Weeknd", album: "Starboy", art: "", ago: "32m ago", nowPlaying: false },
+  { title: "Legends Never Die", artist: "League of Legends", album: "Worlds 2017", art: "", ago: "1h ago", nowPlaying: false },
+  { title: "Numb", artist: "Linkin Park", album: "Meteora", art: "", ago: "2h ago", nowPlaying: false },
+  { title: "Kaise Hua", artist: "Vishal Mishra", album: "Kabir Singh", art: "", ago: "3h ago", nowPlaying: false },
+];
+
 async function fetchLastFm(limit = 10): Promise<TrackResult[]> {
   if (!LASTFM_KEY || !LASTFM_USER) {
-    throw new Error("Last.fm credentials not configured");
+    return DEMO_TRACKS.slice(0, limit);
   }
 
   const url = new URL(LASTFM_BASE);
